@@ -4300,6 +4300,136 @@ html, body {
     .t5-name { font-size: 15px; }
     .q-scroll-area:has(#top5-container[style*="flex"]) #q-text { font-size: 17px !important; margin-bottom: 10px !important; line-height: 1.3; }
 }
+
+/* =====================================================================
+   v39 PREMIUM SKIN — ενιαίο σκοτεινό «stadium night» σε όλο το παιχνίδι
+   ===================================================================== */
+:root {
+    --pr-bg: #070b10; --pr-surf: #111923; --pr-surf2: #17212d; --pr-surf3: #1e2a38;
+    --pr-line: rgba(255,255,255,.08); --pr-line2: rgba(255,255,255,.14);
+    --pr-text: #eef3f8; --pr-mute: #93a3b5; --pr-gold: #f5c518;
+}
+
+/* ---------- Πίνακας κατηγοριών ---------- */
+#board-container .category-card {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--cc) 26%, var(--pr-surf)) 0%, var(--pr-surf) 62%) !important;
+    border: 1px solid var(--pr-line) !important;
+    box-shadow: inset 4px 0 0 var(--cc), 0 10px 24px rgba(0,0,0,.35) !important;
+    color: var(--pr-text) !important;
+}
+#board-container .category-card .card-icon {
+    background: color-mix(in srgb, var(--cc) 85%, #000) !important;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--cc) 45%, transparent);
+}
+#board-container .card-title { text-shadow: none !important; letter-spacing: .1px; }
+#board-container .pt-btn {
+    background: linear-gradient(180deg, #ffffff, #e7edf3) !important; color: #0b1118 !important;
+    box-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 0 2px color-mix(in srgb, var(--cc) 55%, transparent) !important;
+}
+#board-container .pt-btn.played {
+    background: transparent !important; color: rgba(255,255,255,.28) !important;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12) !important; opacity: 1 !important;
+    text-decoration: line-through; text-decoration-thickness: 2px;
+}
+#board-container .hot-category-card { outline: 0 !important; box-shadow: inset 4px 0 0 var(--cc), 0 0 0 2px var(--pr-gold), 0 0 24px rgba(245,197,24,.25), 0 10px 24px rgba(0,0,0,.35) !important; }
+
+/* ---------- Οθόνη ερώτησης ---------- */
+#question-screen {
+    background:
+        radial-gradient(110% 55% at 50% -8%, color-mix(in srgb, var(--q-cat-color, #2c3a4a) 55%, transparent), transparent 62%),
+        radial-gradient(80% 40% at 50% 110%, rgba(255,255,255,.04), transparent 70%),
+        linear-gradient(180deg, #0d141c, var(--pr-bg)) !important;
+}
+#question-screen .question-card {
+    background: linear-gradient(180deg, #141d28 0%, #0f161f 100%) !important;
+    color: var(--pr-text) !important;
+    border: 1px solid var(--pr-line) !important;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06) !important;
+    position: relative;
+}
+#question-screen .question-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--q-cat-color, var(--pr-gold)), transparent);
+}
+#q-text { color: #fff !important; letter-spacing: .1px; }
+#q-category-tag { box-shadow: 0 6px 18px color-mix(in srgb, var(--q-cat-color, #000) 45%, transparent); }
+
+/* Επιλογές */
+#question-screen .mc-option {
+    background: rgba(255,255,255,.045) !important; color: var(--pr-text) !important;
+    border: 1px solid var(--pr-line2) !important; box-shadow: 0 2px 0 rgba(0,0,0,.35) !important;
+}
+#question-screen .mc-option:hover { border-color: var(--q-cat-color, #888) !important; background: rgba(255,255,255,.07) !important; }
+#question-screen .mc-option span.mc-letter { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+#question-screen .mc-option.correct-ans { background: linear-gradient(100deg, #0e8f63, #18b26b) !important; border-color: #3fd08e !important; color: #fff !important; box-shadow: 0 8px 20px rgba(24,178,107,.35) !important; }
+#question-screen .mc-option.wrong-ans { background: linear-gradient(100deg, #a81f1a, #e0312b) !important; border-color: #ff6b63 !important; color: #fff !important; box-shadow: 0 8px 20px rgba(224,49,43,.3) !important; }
+#question-screen .mc-option.correct-ans span.mc-letter, #question-screen .mc-option.wrong-ans span.mc-letter { background: rgba(0,0,0,.25) !important; }
+
+/* Απάντηση */
+#q-answer-box { background: linear-gradient(100deg, #0e8f63, #18b26b) !important; box-shadow: 0 10px 24px rgba(24,178,107,.3); border: 1px solid rgba(255,255,255,.18); }
+
+/* Κάτω μπάρα ελέγχων */
+#question-screen .admin-controls {
+    background: linear-gradient(180deg, rgba(10,15,21,.6), #0a0f15) !important;
+    border-top: 1px solid var(--pr-line) !important;
+}
+#question-screen .btn-show {
+    background: linear-gradient(180deg, #ffd84a, #f5b800) !important; color: #1a1300 !important;
+    font-family: var(--font-display); font-weight: 900; letter-spacing: .3px;
+    box-shadow: 0 8px 22px rgba(245,197,24,.28), inset 0 -3px 0 rgba(0,0,0,.15) !important;
+}
+#question-screen .btn-correct { background: linear-gradient(180deg, #1fc97b, #12a361) !important; font-family: var(--font-display); }
+#question-screen .btn-wrong { background: linear-gradient(180deg, #ef4a42, #c9241e) !important; font-family: var(--font-display); }
+#question-screen .btn-next { font-family: var(--font-display); }
+
+/* Logo Quiz: το σήμα σε φωτεινή «κάρτα» για να φαίνεται όπως είναι */
+#q-img { background: radial-gradient(circle at 50% 40%, #ffffff, #eef2f6); border-radius: 20px; padding: 14px; box-sizing: border-box; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+
+/* Φανέλα: προβολέας */
+#kit-box { position: relative; }
+#kit-box::before { content: ""; position: absolute; inset: -6% 6%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.14), transparent); }
+
+/* Player ID: ιστορικό καριέρας */
+#transfer-container { background: var(--pr-surf2) !important; border: 1px solid var(--pr-line) !important; overflow: hidden; }
+#transfer-container .tf-header { background: color-mix(in srgb, var(--q-cat-color, #2c3a4a) 85%, #000) !important; letter-spacing: .6px; font-family: var(--font-display); }
+#transfer-container .tf-row { background: transparent !important; border-bottom: 1px solid var(--pr-line) !important; border-radius: 0 !important; }
+#transfer-container .tf-row:nth-child(odd) { background: rgba(255,255,255,.025) !important; }
+#transfer-container .tf-club span { color: var(--pr-text) !important; }
+#transfer-container .tf-year { color: var(--pr-mute) !important; }
+#transfer-container .tf-fee { color: #3fd08e !important; }
+
+/* Ποιος Λείπει / Nations XI: γρασίδι με λωρίδες */
+#pitch-container {
+    background:
+        radial-gradient(120% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.28)),
+        repeating-linear-gradient(180deg, #2f9a52 0 9.09%, #2a8c4a 9.09% 18.18%) !important;
+    border: 2px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.25) !important;
+}
+
+/* Higher or Lower */
+#question-screen .hl-btn { border: 1px solid var(--pr-line2) !important; box-shadow: 0 12px 26px rgba(0,0,0,.4) !important; }
+#question-screen .hl-vs { color: var(--pr-gold) !important; }
+
+
+/* Τελική οθόνη: φύλλο αγώνα */
+.fs-sheet { background: linear-gradient(180deg, #17212d, #111923) !important; color: var(--pr-text) !important; border: 1px solid var(--pr-line); }
+.fs-sheet-title, .fs-label { color: var(--pr-mute) !important; }
+.fs-row + .fs-row, .fs-solo-row + .fs-solo-row { border-top-color: var(--pr-line) !important; }
+.fs-val { color: #6f7f90 !important; } .fs-val.lead { color: #fff !important; }
+.fs-bar { background: rgba(255,255,255,.08) !important; }
+
+/* Βοήθειες στην κεφαλίδα: σκούρες «γυάλινες» με χρωματιστό περίγραμμα */
+#header .ll-btn, .team-box .ll-btn {
+    background: rgba(255,255,255,.05) !important; border: 1px solid var(--llc) !important;
+    color: var(--llc-t) !important; box-shadow: inset 0 0 12px color-mix(in srgb, var(--llc) 22%, transparent) !important;
+    font-family: var(--font-display); font-weight: 900 !important; text-shadow: none !important;
+}
+.ll-btn.btn-fifty { --llc: #3d8eff; --llc-t: #9cc7ff; }
+.ll-btn.btn-x2 { --llc: #ff8a1f; --llc-t: #ffc08a; }
+.ll-btn.btn-var { --llc: #8f7dff; --llc-t: #c9c0ff; }
+.ll-btn.btn-steal { --llc: #22c39a; --llc-t: #8ff0d4; }
+#header .ll-btn:active, .team-box .ll-btn:active { transform: scale(.96); }
     </style>
 </head>
 <body>
@@ -7478,6 +7608,7 @@ html, body {
                 const card = document.createElement('div');
                 card.className = catName === hotCategory ? "category-card hot-category-card" : "category-card";
                 card.style.backgroundColor = conf.color;
+                card.style.setProperty('--cc', conf.color);
 				const hotBadge = catName === hotCategory ? `<div class="hot-badge">🔥 HOT</div>` : "";
 				
 				card.innerHTML = `

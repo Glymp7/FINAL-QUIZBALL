@@ -4300,6 +4300,136 @@ html, body {
     .t5-name { font-size: 15px; }
     .q-scroll-area:has(#top5-container[style*="flex"]) #q-text { font-size: 17px !important; margin-bottom: 10px !important; line-height: 1.3; }
 }
+
+/* =====================================================================
+   v39 PREMIUM SKIN — ενιαίο σκοτεινό «stadium night» σε όλο το παιχνίδι
+   ===================================================================== */
+:root {
+    --pr-bg: #070b10; --pr-surf: #111923; --pr-surf2: #17212d; --pr-surf3: #1e2a38;
+    --pr-line: rgba(255,255,255,.08); --pr-line2: rgba(255,255,255,.14);
+    --pr-text: #eef3f8; --pr-mute: #93a3b5; --pr-gold: #f5c518;
+}
+
+/* ---------- Πίνακας κατηγοριών ---------- */
+#board-container .category-card {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--cc) 26%, var(--pr-surf)) 0%, var(--pr-surf) 62%) !important;
+    border: 1px solid var(--pr-line) !important;
+    box-shadow: inset 4px 0 0 var(--cc), 0 10px 24px rgba(0,0,0,.35) !important;
+    color: var(--pr-text) !important;
+}
+#board-container .category-card .card-icon {
+    background: color-mix(in srgb, var(--cc) 85%, #000) !important;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--cc) 45%, transparent);
+}
+#board-container .card-title { text-shadow: none !important; letter-spacing: .1px; }
+#board-container .pt-btn {
+    background: linear-gradient(180deg, #ffffff, #e7edf3) !important; color: #0b1118 !important;
+    box-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 0 2px color-mix(in srgb, var(--cc) 55%, transparent) !important;
+}
+#board-container .pt-btn.played {
+    background: transparent !important; color: rgba(255,255,255,.28) !important;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12) !important; opacity: 1 !important;
+    text-decoration: line-through; text-decoration-thickness: 2px;
+}
+#board-container .hot-category-card { outline: 0 !important; box-shadow: inset 4px 0 0 var(--cc), 0 0 0 2px var(--pr-gold), 0 0 24px rgba(245,197,24,.25), 0 10px 24px rgba(0,0,0,.35) !important; }
+
+/* ---------- Οθόνη ερώτησης ---------- */
+#question-screen {
+    background:
+        radial-gradient(110% 55% at 50% -8%, color-mix(in srgb, var(--q-cat-color, #2c3a4a) 55%, transparent), transparent 62%),
+        radial-gradient(80% 40% at 50% 110%, rgba(255,255,255,.04), transparent 70%),
+        linear-gradient(180deg, #0d141c, var(--pr-bg)) !important;
+}
+#question-screen .question-card {
+    background: linear-gradient(180deg, #141d28 0%, #0f161f 100%) !important;
+    color: var(--pr-text) !important;
+    border: 1px solid var(--pr-line) !important;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06) !important;
+    position: relative;
+}
+#question-screen .question-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--q-cat-color, var(--pr-gold)), transparent);
+}
+#q-text { color: #fff !important; letter-spacing: .1px; }
+#q-category-tag { box-shadow: 0 6px 18px color-mix(in srgb, var(--q-cat-color, #000) 45%, transparent); }
+
+/* Επιλογές */
+#question-screen .mc-option {
+    background: rgba(255,255,255,.045) !important; color: var(--pr-text) !important;
+    border: 1px solid var(--pr-line2) !important; box-shadow: 0 2px 0 rgba(0,0,0,.35) !important;
+}
+#question-screen .mc-option:hover { border-color: var(--q-cat-color, #888) !important; background: rgba(255,255,255,.07) !important; }
+#question-screen .mc-option span.mc-letter { background: rgba(255,255,255,.1) !important; color: #fff !important; }
+#question-screen .mc-option.correct-ans { background: linear-gradient(100deg, #0e8f63, #18b26b) !important; border-color: #3fd08e !important; color: #fff !important; box-shadow: 0 8px 20px rgba(24,178,107,.35) !important; }
+#question-screen .mc-option.wrong-ans { background: linear-gradient(100deg, #a81f1a, #e0312b) !important; border-color: #ff6b63 !important; color: #fff !important; box-shadow: 0 8px 20px rgba(224,49,43,.3) !important; }
+#question-screen .mc-option.correct-ans span.mc-letter, #question-screen .mc-option.wrong-ans span.mc-letter { background: rgba(0,0,0,.25) !important; }
+
+/* Απάντηση */
+#q-answer-box { background: linear-gradient(100deg, #0e8f63, #18b26b) !important; box-shadow: 0 10px 24px rgba(24,178,107,.3); border: 1px solid rgba(255,255,255,.18); }
+
+/* Κάτω μπάρα ελέγχων */
+#question-screen .admin-controls {
+    background: linear-gradient(180deg, rgba(10,15,21,.6), #0a0f15) !important;
+    border-top: 1px solid var(--pr-line) !important;
+}
+#question-screen .btn-show {
+    background: linear-gradient(180deg, #ffd84a, #f5b800) !important; color: #1a1300 !important;
+    font-family: var(--font-display); font-weight: 900; letter-spacing: .3px;
+    box-shadow: 0 8px 22px rgba(245,197,24,.28), inset 0 -3px 0 rgba(0,0,0,.15) !important;
+}
+#question-screen .btn-correct { background: linear-gradient(180deg, #1fc97b, #12a361) !important; font-family: var(--font-display); }
+#question-screen .btn-wrong { background: linear-gradient(180deg, #ef4a42, #c9241e) !important; font-family: var(--font-display); }
+#question-screen .btn-next { font-family: var(--font-display); }
+
+/* Logo Quiz: το σήμα σε φωτεινή «κάρτα» για να φαίνεται όπως είναι */
+#q-img { background: radial-gradient(circle at 50% 40%, #ffffff, #eef2f6); border-radius: 20px; padding: 14px; box-sizing: border-box; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+
+/* Φανέλα: προβολέας */
+#kit-box { position: relative; }
+#kit-box::before { content: ""; position: absolute; inset: -6% 6%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.14), transparent); }
+
+/* Player ID: ιστορικό καριέρας */
+#transfer-container { background: var(--pr-surf2) !important; border: 1px solid var(--pr-line) !important; overflow: hidden; }
+#transfer-container .tf-header { background: color-mix(in srgb, var(--q-cat-color, #2c3a4a) 85%, #000) !important; letter-spacing: .6px; font-family: var(--font-display); }
+#transfer-container .tf-row { background: transparent !important; border-bottom: 1px solid var(--pr-line) !important; border-radius: 0 !important; }
+#transfer-container .tf-row:nth-child(odd) { background: rgba(255,255,255,.025) !important; }
+#transfer-container .tf-club span { color: var(--pr-text) !important; }
+#transfer-container .tf-year { color: var(--pr-mute) !important; }
+#transfer-container .tf-fee { color: #3fd08e !important; }
+
+/* Ποιος Λείπει / Nations XI: γρασίδι με λωρίδες */
+#pitch-container {
+    background:
+        radial-gradient(120% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.28)),
+        repeating-linear-gradient(180deg, #2f9a52 0 9.09%, #2a8c4a 9.09% 18.18%) !important;
+    border: 2px solid rgba(255,255,255,.85) !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.25) !important;
+}
+
+/* Higher or Lower */
+#question-screen .hl-btn { border: 1px solid var(--pr-line2) !important; box-shadow: 0 12px 26px rgba(0,0,0,.4) !important; }
+#question-screen .hl-vs { color: var(--pr-gold) !important; }
+
+
+/* Τελική οθόνη: φύλλο αγώνα */
+.fs-sheet { background: linear-gradient(180deg, #17212d, #111923) !important; color: var(--pr-text) !important; border: 1px solid var(--pr-line); }
+.fs-sheet-title, .fs-label { color: var(--pr-mute) !important; }
+.fs-row + .fs-row, .fs-solo-row + .fs-solo-row { border-top-color: var(--pr-line) !important; }
+.fs-val { color: #6f7f90 !important; } .fs-val.lead { color: #fff !important; }
+.fs-bar { background: rgba(255,255,255,.08) !important; }
+
+/* Βοήθειες στην κεφαλίδα: σκούρες «γυάλινες» με χρωματιστό περίγραμμα */
+#header .ll-btn, .team-box .ll-btn {
+    background: rgba(255,255,255,.05) !important; border: 1px solid var(--llc) !important;
+    color: var(--llc-t) !important; box-shadow: inset 0 0 12px color-mix(in srgb, var(--llc) 22%, transparent) !important;
+    font-family: var(--font-display); font-weight: 900 !important; text-shadow: none !important;
+}
+.ll-btn.btn-fifty { --llc: #3d8eff; --llc-t: #9cc7ff; }
+.ll-btn.btn-x2 { --llc: #ff8a1f; --llc-t: #ffc08a; }
+.ll-btn.btn-var { --llc: #8f7dff; --llc-t: #c9c0ff; }
+.ll-btn.btn-steal { --llc: #22c39a; --llc-t: #8ff0d4; }
+#header .ll-btn:active, .team-box .ll-btn:active { transform: scale(.96); }
     </style>
 </head>
 <body>
@@ -5928,15 +6058,7 @@ html, body {
 			
 			// --- ΕΛΛΗΝΙΚΑ ΝΤΕΡΜΠΙ & ΤΕΛΙΚΟΙ ---
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ολυμπιακός - Φιορεντίνα 1-0 (Τελικός UECL 2024). Από Ολυμπιακό:", lineup: { gk: ["Τζολάκης"], def: ["Ορτέγκα", "Κάρμο", "Ρέτσος", "Ροντινέι"], mid: ["?", "Έσε", "Τσικίνιο"], fwd: ["Ποντένσε", "Ελ Κααμπί", "Φορτούνης"] }, a: "Ιμπόρα", fake: "Όρτα", hint: "Ο πανύψηλος Ισπανός χαφ που 'σκούπιζε' μπροστά από τα στόπερ σε εκείνον τον τελικό." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Παναθηναϊκός - Άρης 1-0 (Τελικός Κυπέλλου 2024). Από Παναθηναϊκό:", lineup: { gk: ["Λοντίγκιν"], def: ["Χουάνκαρ", "Αράο", "Γεντβάι", "Κώτσιρας"], mid: ["Πέρεθ", "?", "Μπακασέτας"], fwd: ["Μπερνάρ", "Ιωαννίδης", "Μαντσίνι"] }, a: "Τσέριν", fake: "Βιλένα", hint: "Σλοβένος διεθνής μέσος, από τα πιο σταθερά 'μηχανάκια' στη μεσαία γραμμή των Πρασίνων." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΑΕΚ - ΠΑΟΚ 2-0 (Τελικός Κυπέλλου 2023). Από ΑΕΚ:", lineup: { gk: ["Στάνκοβιτς"], def: ["Χατζισαφί", "Μουκουντί", "Βίντα", "Ρότα"], mid: ["Γκατσίνοβιτς", "Πινέδα", "?", "Ελίασον"], fwd: ["Τσούμπερ", "Γκαρσία"] }, a: "Σιμάνσκι", fake: "Γιόνσον", hint: "Πολωνός αμυντικός μέσος που συχνά φορούσε και το περιβραχιόνιο του αρχηγού." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΠΑΟΚ - Ολυμπιακός 2-0 (Πρωτάθλημα 2024). Από ΠΑΟΚ:", lineup: { gk: ["Κοτάρσκι"], def: ["Μπάμπα", "Κουλιεράκης", "Κεντζιόρα", "Σάστρε"], mid: ["?", "Μεϊτέ", "Τάισον", "Κωνσταντέλιας", "Ζίβκοβιτς"], fwd: ["Τόμας"] }, a: "Σβαμπ", fake: "Οζντόεφ", hint: "Αυστριακός μέσος, απόλυτος σπεσιαλίστας στις εκτελέσεις πέναλτι." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ολυμπιακός - Παναθηναϊκός 3-1 (Πρωτάθλημα 2023). Από Ολυμπιακό:", lineup: { gk: ["Πασχαλάκης"], def: ["Ρέαμπτσιουκ", "Μπα", "Σωκράτης", "Ροντινέι"], mid: ["Μπιέλ", "Εμβιλά", "?", "Φορτούνης"], fwd: ["Μπακαμπού", "Ελ Αραμπί"] }, a: "Χουάνγκ Ιν Μπέομ", fake: "Κασάμι", hint: "Νοτιοκορεάτης μέσος που εντυπωσίασε στον Πειραιά πριν πάρει μεταγραφή για τον Ερυθρό Αστέρα." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΑΕΚ - Παναθηναϊκός 0-0 (Πρωτάθλημα 2023). Από ΑΕΚ:", lineup: { gk: ["Αθανασιάδης"], def: ["Χατζισαφί", "Μουκουντί", "Μήτογλου", "Ρότα"], mid: ["Πινέδα", "?", "Σιμάνσκι", "Άμραμπατ"], fwd: ["Αραούχο", "Γκαρσία"] }, a: "Γιόνσον", fake: "Μάνταλος", hint: "Δανός μέσος, αθόρυβος αλλά κομβικός στο pressing του Αλμέιδα." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΠΑΟΚ - Παναθηναϊκός 0-1 (Τελικός Κυπέλλου 2022). Από Παναθηναϊκό:", lineup: { gk: ["Μπρινιόλι"], def: ["Χουάνκαρ", "Βέλεθ", "Σένκεφελντ", "Κώτσιρας"], mid: ["Γκατσίνοβιτς", "Πέρεθ", "?"], fwd: ["Αϊτόρ", "Ιωαννίδης", "Παλάσιος"] }, a: "Βιγιαφάνιες", fake: "Μαουρίσιο", hint: "Αργεντινός μεσοεπιθετικός (γνωστός και ως 'Λούκας') που αγωνίστηκε δύο διαφορετικές φορές στους Πράσινους." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ολυμπιακός - ΑΕΚ 1-3 (Πρωτάθλημα 2023). Από ΑΕΚ:", lineup: { gk: ["Αθανασιάδης"], def: ["?", "Μουκουντί", "Βίντα", "Ρότα"], mid: ["Γκατσίνοβιτς", "Σιμάνσκι", "Πινέδα", "Άμραμπατ"], fwd: ["Τσούμπερ", "Γκαρσία"] }, a: "Χατζισαφί", fake: "Μοχαμάντι", hint: "Ιρανός αριστερός μπακ, με απίστευτη προσφορά στην ομάδα τη σεζόν του νταμπλ." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΑΕΚ - Ολυμπιακός 1-0 (Πρωτάθλημα 2024). Από ΑΕΚ:", lineup: { gk: ["Αθανασιάδης"], def: ["Χατζισαφί", "Μουκουντί", "Βίντα", "Ρότα"], mid: ["Γκατσίνοβιτς", "?", "Πινέδα", "Άμραμπατ"], fwd: ["Γκαρσία", "Τσούμπερ"] }, a: "Γιόνσον", fake: "Λιούμπισιτς", hint: "Ο Δανός μέσος που συνέθεσε το απόλυτο δίδυμο μαζί με τον Σιμάνσκι στον άξονα." },
-			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Παναθηναϊκός - Ολυμπιακός 1-1 (Πρωτάθλημα 2022). Από Παναθηναϊκό:", lineup: { gk: ["Μπρινιόλι"], def: ["Χουάνκαρ", "Μάγκνουσον", "Σένκεφελντ", "Σάντσες"], mid: ["Μπερνάρ", "?", "Τσέριν"], fwd: ["Βέρμπιτς", "Σπόραρ", "Παλάσιος"] }, a: "Πέρεθ", fake: "Κουρμπέλης", hint: "Ισπανός αμυντικός μέσος (Ρούμπεν), ο 'εγκέφαλος' της ομάδας του Ιβάν Γιοβάνοβιτς." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "ΠΑΟΚ - ΑΕΚ 3-2 (Το ντέρμπι τίτλου 2024). Από ΠΑΟΚ:", lineup: { gk: ["Κοτάρσκι"], def: ["Μπάμπα", "Κουλιεράκης", "Κεντζιόρα", "Σάστρε"], mid: ["Σβαμπ", "Μεϊτέ", "Κωνσταντέλιας"], fwd: ["?", "Μπράντον", "Ζίβκοβιτς"] }, a: "Τάισον", fake: "Οζντόεφ", hint: "Ο Βραζιλιάνος εξτρέμ που έδωσε την ασίστ στον Ζίβκοβιτς στο νικητήριο γκολ." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Παναθηναϊκός - Άρης 1-0 (Τελικός Κυπέλλου 2024). Από Παναθηναϊκό:", lineup: { gk: ["Λοντίγκιν"], def: ["Χουάνκαρ", "Αράο", "Γεντβάι", "Κώτσιρας"], mid: ["Τσέριν", "Πέρεθ", "Μπακασέτας"], fwd: ["?", "Ιωαννίδης", "Μαντσίνι"] }, a: "Μπερνάρ", fake: "Σπόραρ", hint: "Βραζιλιάνος βιρτουόζος μεσοεπιθετικός, ήταν και το τελευταίο του ματς πριν επιστρέψει στην πατρίδα του." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ολυμπιακός - ΑΕΚ 1-2 (Τελικός Κυπέλλου 2016). Από ΑΕΚ:", lineup: { gk: ["Ανέστης"], def: ["Ντίντακ", "Κολοβέτσιος", "Άρθο", "Γκάλο"], mid: ["Γιόχανσον", "?", "Σιμόες"], fwd: ["Βάργκας", "Αραβίδης", "Τζεμπούρ"] }, a: "Μάνταλος", fake: "Μπακάκης", hint: "Ο αρχηγός της ΑΕΚ που άνοιξε το σκορ σε εκείνον τον τελικό με κεφαλιά." },
@@ -6010,6 +6132,22 @@ html, body {
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Αταλάντα - Λεβερκούζεν 3-0 (Τελικός UEL 2024). Από Λεβερκούζεν:", lineup: { gk: ["Κόβαρ"], def: ["Ινκαπιέ", "Τα", "Ταπσόμπα"], mid: ["?", "Παλάσιος", "Τζάκα", "Στάνισιτς"], fwd: ["Βιρτζ", "Αντλί", "Φρίμπονγκ"] }, a: "Γκριμάλντο", fake: "Σικ", hint: "Ισπανός αριστερός μπακ, με το καλύτερο ίσως αριστερό πόδι σε όλη τη Γερμανία εκείνη τη χρονιά." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μάντσεστερ Γιουνάιτεντ - Άγιαξ 2-0 (Τελικός UEL 2017). Από Γιουνάιτεντ:", lineup: { gk: ["Ρομέρο"], def: ["Νταρμιάν", "Μπλιντ", "Σμόλινγκ", "Βαλένσια"], mid: ["?", "Ερέρα", "Φελαϊνί"], fwd: ["Ράσφορντ", "Μάτα", "Μχιταριάν"] }, a: "Πογκμπά", fake: "Ρούνεϊ", hint: "Ο Γάλλος σταρ ήταν αυτός που άνοιξε το σκορ με ένα σουτ εκτός περιοχής που κόντραρε." },
 			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Σεβίλλη - Ρόμα 1-1 / Πεν. 4-1 (Τελικός UEL 2023). Από Ρόμα:", lineup: { gk: ["Πατρίσιο"], def: ["Σπινατσόλα", "Ιμπάνιεζ", "Σμόλινγκ", "Μαντσίνι", "Τσελίκ"], mid: ["?", "Κριστάντε"], fwd: ["Πελεγκρίνι", "Έιμπραχαμ", "Ντιμπάλα"] }, a: "Μάτιτς", fake: "Βαϊνάλντουμ", hint: "Ο πανύψηλος Σέρβος αμυντικός μέσος." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Παρί Σεν Ζερμέν - Ίντερ 5-0 (Τελικός UCL 2025). Από Παρί:", lineup: { gk: ["Ντοναρούμα"], def: ["Νούνο Μέντες", "Πάτσο", "Μαρκίνιος", "Χακίμι"], mid: ["Φαμπιάν Ρουίθ", "Βιτίνια", "Ζοάο Νέβες"], fwd: ["Κβαρατσχέλια", "Ντεμπελέ", "?"] }, a: "Ντουέ", fake: "Μπαρκολά", hint: "Ο 19χρονος Γάλλος σκόραρε δύο φορές και βγήκε κορυφαίος του τελικού." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Παρί Σεν Ζερμέν - Ίντερ 5-0 (Τελικός UCL 2025). Από Ίντερ:", lineup: { gk: ["Σόμερ"], def: ["Μπαστόνι", "Ατσέρμπι", "Παβάρ"], mid: ["Ντιμάρκο", "Μχιταριάν", "Τσαλχάνογλου", "?", "Ντάμφρις"], fwd: ["Λαουτάρο", "Τουράμ"] }, a: "Μπαρέλα", fake: "Φρατέζι", hint: "Ιταλός διεθνής χαφ με το 23, βασικό γρανάζι της μεσαίας γραμμής." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ρεάλ - Ατλέτικο 4-1 παρ. (Τελικός UCL 2014). Από Ρεάλ:", lineup: { gk: ["Κασίγιας"], def: ["Κοεντράο", "Ράμος", "Βαράν", "Καρβαχάλ"], mid: ["Ντι Μαρία", "Κεντίρα", "Μόντριτς"], fwd: ["Ρονάλντο", "Μπενζεμά", "?"] }, a: "Μπέιλ", fake: "Ίσκο", hint: "Έβαλε με κεφαλιά το 2-1 στην παράταση." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Ντόρτμουντ - Μπάγερν 1-2 (Τελικός UCL 2013). Από Μπάγερν:", lineup: { gk: ["Νόιερ"], def: ["Αλάμπα", "Ντάντε", "Μπόατενγκ", "Λαμ"], mid: ["Ριμπερί", "Σβαϊνστάιγκερ", "Μίλερ", "Χάβι Μαρτίνεθ", "?"], fwd: ["Μάντζουκιτς"] }, a: "Ρόμπεν", fake: "Κρόος", hint: "Ο Ολλανδός εξτρέμ σκόραρε το γκολ της νίκης στο 89'." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπάγερν - Τσέλσι 1-1 / Πεν. 3-4 (Τελικός UCL 2012). Από Τσέλσι:", lineup: { gk: ["Τσεχ"], def: ["Κόουλ", "Κάχιλ", "Νταβίντ Λουίζ", "Μποζίνγκουα"], mid: ["Μπέρτραντ", "Λάμπαρντ", "Μίκελ", "Μάτα", "Καλού"], fwd: ["?"] }, a: "Ντρογκμπά", fake: "Τόρες", hint: "Ισοφάρισε με κεφαλιά στο 88' και εκτέλεσε το τελευταίο πέναλτι." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπαρτσελόνα - Μάντσεστερ Γιουνάιτεντ 3-1 (Τελικός UCL 2011). Από Μπαρτσελόνα:", lineup: { gk: ["Βαλντές"], def: ["Αμπιντάλ", "Πικέ", "Μαστσεράνο", "Ντάνι Άλβες"], mid: ["Ινιέστα", "Μπουσκέτς", "Τσάβι"], fwd: ["Βίγια", "Μέσι", "?"] }, a: "Πέδρο", fake: "Αφελάι", hint: "Άνοιξε το σκορ στο 27' μετά από πάσα του Τσάβι." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπάγερν - Ίντερ 0-2 (Τελικός UCL 2010). Από Ίντερ:", lineup: { gk: ["Ζούλιο Σέζαρ"], def: ["Κίβου", "Σάμουελ", "Λούσιο", "Μαϊκόν"], mid: ["Πάντεφ", "Καμπιάσο", "Ζανέτι", "?", "Ετό"], fwd: ["Μιλίτο"] }, a: "Σνάιντερ", fake: "Τιάγκο Μότα", hint: "Ο Ολλανδός «10» έδωσε την ασίστ για το 1-0." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπαρτσελόνα - Μάντσεστερ Γιουνάιτεντ 2-0 (Τελικός UCL 2009). Από Μπαρτσελόνα:", lineup: { gk: ["Βαλντές"], def: ["Σιλβίνιο", "Πικέ", "Γιάγια Τουρέ", "Πουγιόλ"], mid: ["Ινιέστα", "Μπουσκέτς", "Τσάβι"], fwd: ["Ανρί", "Μέσι", "?"] }, a: "Ετό", fake: "Μπόγιαν", hint: "Ο Καμερουνέζος άνοιξε το σκορ στο 10'." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μάντσεστερ Γιουνάιτεντ - Τσέλσι 1-1 / Πεν. 6-5 (Τελικός UCL 2008). Από Γιουνάιτεντ:", lineup: { gk: ["Φαν ντερ Σαρ"], def: ["Εβρά", "Βίντιτς", "Φέρντιναντ", "Μπράουν"], mid: ["Ρονάλντο", "Σκόουλς", "Κάρικ", "?"], fwd: ["Ρούνεϊ", "Τέβες"] }, a: "Χάργκριβς", fake: "Γκιγκς", hint: "Άγγλος διεθνής μέσος, έπαιξε στα δεξιά της μεσαίας γραμμής." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μίλαν - Λίβερπουλ 3-3 / Πεν. 2-3 (Τελικός UCL 2005). Από Λίβερπουλ:", lineup: { gk: ["Ντούντεκ"], def: ["Τραορέ", "Ουπιά", "Κάραγκερ", "Φίναν"], mid: ["Ρίισε", "Τσάμπι Αλόνσο", "Τζέραρντ", "Λουίς Γκαρσία", "?"], fwd: ["Μπάρος"] }, a: "Κιούελ", fake: "Χάμαν", hint: "Αυστραλός που ξεκίνησε βασικός-έκπληξη και βγήκε τραυματίας στο 23'." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπαρτσελόνα - Άρσεναλ 2-1 (Τελικός UCL 2006). Από Άρσεναλ:", lineup: { gk: ["Λέμαν"], def: ["Κόουλ", "?", "Τουρέ", "Εμπουέ"], mid: ["Χλεμπ", "Φάμπρεγκας", "Ζιλμπέρτο", "Πιρές"], fwd: ["Λιούνγκμπεργκ", "Ανρί"] }, a: "Κάμπελ", fake: "Σενντερός", hint: "Άγγλος στόπερ που άνοιξε το σκορ με κεφαλιά." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Πόρτο - Μονακό 3-0 (Τελικός UCL 2004). Από Πόρτο:", lineup: { gk: ["Βίτορ Μπάια"], def: ["Νούνο Βαλέντε", "Ρικάρντο Καρβάλιο", "Ζόρζε Κόστα", "Πάουλο Φερέιρα"], mid: ["Μανίτσε", "Κοστίνια", "Πέντρο Μέντες", "?"], fwd: ["Ντερλέι", "Κάρλος Αλμπέρτο"] }, a: "Ντέκο", fake: "Αλενίτσεφ", hint: "Ο εγκέφαλος της ομάδας του Μουρίνιο, σκόραρε το 2-0." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Τότεναμ - Μάντσεστερ Γιουνάιτεντ 1-0 (Τελικός UEL 2025). Από Τότεναμ:", lineup: { gk: ["Βικάριο"], def: ["Ουντόγκιε", "Φαν ντε Φεν", "Ρομέρο", "Πόρο"], mid: ["Σαρ", "Μπισουμά", "Μπενταγκούρ"], fwd: ["Ριτσάρλισον", "Σολάνκε", "?"] }, a: "Τζόνσον", fake: "Σον", hint: "Ο Ουαλός εξτρέμ έβαλε το μοναδικό γκολ του τελικού." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μπέτις - Τσέλσι 1-4 (Τελικός Conference 2025). Από Τσέλσι:", lineup: { gk: ["Γιόργκενσεν"], def: ["Κουκουρέγια", "Μπαντιασίλ", "Τσαλόμπα", "Γκιστό"], mid: ["Πέντρο Νέτο", "Καϊσέδο", "?", "Ένθο Φερνάντεθ", "Μαντουέκε"], fwd: ["Τζάκσον"] }, a: "Πάλμερ", fake: "Σάντσο", hint: "Μοίρασε δύο ασίστ στο δεύτερο ημίχρονο και άλλαξε τον τελικό." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Μαρσέιγ - Ατλέτικο 0-3 (Τελικός UEL 2018). Από Ατλέτικο:", lineup: { gk: ["Όμπλακ"], def: ["Λούκας Ερνάντεθ", "Γκοντίν", "Χιμένεθ", "Βρσάλικο"], mid: ["Κόκε", "Σαούλ", "Γκάμπι", "Κορέα"], fwd: ["?", "Ντιέγκο Κόστα"] }, a: "Γκριεζμάν", fake: "Φερνάντο Τόρες", hint: "Ο Γάλλος σκόραρε δύο γκολ στη Λιόν." },
+			{ cat: "Ποιος Λείπει;", p: 2, type: "pitch", q: "Σεβίλλη - Ίντερ 3-2 (Τελικός UEL 2020). Από Σεβίλλη:", lineup: { gk: ["Μπουνού"], def: ["Ρεγκιλόν", "Ντιέγκο Κάρλος", "Κουντέ", "Χεσούς Νάβας"], mid: ["Μπανέγα", "Φερνάντο", "Ζορντάν"], fwd: ["Οκάμπος", "?", "Σούσο"] }, a: "Λουκ ντε Γιονγκ", fake: "Εν-Νεσίρι", hint: "Ο Ολλανδός φορ σκόραρε δύο κεφαλιές." },
 			
 			// ==========================================
 			// ❺ TOP 5 - 60 ΕΡΩΤΗΣΕΙΣ (3 Πόντοι) - ΕΝΗΜΕΡΩΜΕΝΟ
@@ -7470,6 +7608,7 @@ html, body {
                 const card = document.createElement('div');
                 card.className = catName === hotCategory ? "category-card hot-category-card" : "category-card";
                 card.style.backgroundColor = conf.color;
+                card.style.setProperty('--cc', conf.color);
 				const hotBadge = catName === hotCategory ? `<div class="hot-badge">🔥 HOT</div>` : "";
 				
 				card.innerHTML = `

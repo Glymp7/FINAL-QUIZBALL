@@ -4436,6 +4436,12 @@ html, body {
 #header .ll-btn.btn-steal .steal-ico { display: none !important; }
 #header .ll-btn.btn-steal .ll-label { display: inline !important; font-size: min(12px, 2.8vw) !important; letter-spacing: -.2px; white-space: nowrap; }
 #btn-steal.btn-steal-ok { flex: 1 1 100% !important; order: 5; background: linear-gradient(180deg, #22c39a, #12977a) !important; color: #fff; font-family: var(--font-display); font-weight: 900; }
+
+.ll-btn.btn-joker { --llc: #e056fd; --llc-t: #f3b6ff; }
+#header .ll-btn.btn-joker .ll-label { display: inline !important; }
+
+/* v42: κείμενο κάτω από «ΡΙΜΠΑΟΥΝΤ!» ευανάγνωστο στο σκούρο θέμα */
+#steal-fx .sfx-sub { color: #fff !important; background: rgba(8,12,18,.88); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 8px 12px; text-shadow: none !important; }
     </style>
 </head>
 <body>
@@ -7906,6 +7912,7 @@ html, body {
 				    
 				    currentTurn = (currentTurn === 1) ? 2 : 1;
 				    currentQ.played = true;
+				    isFiftyFifty = false; isDouble = false;
 				
 				    // Επιστροφή στον πίνακα
 				    document.body.style.background = 'var(--bg-main)'; 
@@ -8641,7 +8648,7 @@ html, body {
             joker: { icon: '🃏', cls: 'joker', title: 'Joker',
                 when: 'Μέσα στην ερώτηση, αντί να απαντήσεις',
                 text: 'Ρίσκο: η ερώτηση κλείνει και γυρίζει ο «κουλοχέρης». Μία στις δύο παίρνεις +2 πόντους, αλλιώς χάνεις 1.',
-                note: 'Στην HOT κατηγορία το +2 γίνεται +3.' }
+                note: 'Παίζεται πριν απαντήσεις. Στην HOT κατηγορία το +2 γίνεται +3. Μετά παίζει ο αντίπαλος.' }
         };
 
         function seenMap() { try { return JSON.parse(lsGet(LS_SEEN) || '{}'); } catch (e) { return {}; } }
@@ -8704,7 +8711,7 @@ html, body {
             { icon: '🧑‍⚖️', title: 'Ποιος κρίνει',
               text: 'Η ομάδα απαντάει φωναχτά. Ένας κάνει τον διαιτητή: πατάει «Αποκάλυψη απάντησης» και μετά «Σωστό» ή «Λάθος». Το λάθος δεν αφαιρεί πόντους, απλώς περνάει η σειρά.' },
             { icon: '🛟', title: 'Οι βοήθειες',
-              text: 'Κάθε ομάδα έχει από μία φορά: 50:50, x2, VAR και Ριμπάουντ. Παίζονται σε όλες τις κατηγορίες εκτός από το Top 5. Με το Ριμπάουντ, αν ο αντίπαλος απαντήσει λάθος, απαντάτε εσείς για τους πόντους της ερώτησης. Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
+              text: 'Κάθε ομάδα έχει από μία φορά: 50:50, x2, VAR και Joker (ρουλέτα: +2 ή −1). Παίζονται σε όλες τις κατηγορίες εκτός από το Top 5. Και μια έκπληξη: σε μια τυχαία στιγμή, αν ο αντίπαλος απαντήσει λάθος, έρχεται Ριμπάουντ και έχετε μία ευκαιρία για +1 (μία φορά τον αγώνα για κάθε ομάδα). Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
             { icon: '🥅', title: 'Ισοπαλία; Πέναλτι!',
               text: 'Αν τελειώσει ισόπαλο, πάτε στα πέναλτι με δύσκολες ερωτήσεις: κάθε σωστή είναι γκολ. Πέντε η κάθε ομάδα και, αν χρειαστεί, ξανά ένα-ένα μέχρι να κριθεί.' },
             { icon: '🎯', title: 'Προπόνηση',
@@ -8965,7 +8972,16 @@ html, body {
         const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const tName = n => (n === 1 ? team1 : team2).name || ('Ομάδα ' + n);
         const tCol = n => { const el = document.getElementById(`t${n}-color`); return (el && el.value) || (n === 1 ? '#1f6fd1' : '#e04848'); };
-        const stealPts = () => (currentQ ? currentQ.p : 0);
+        const stealPts = () => 1;
+        let rbUsed = { 1: false, 2: false };   // κάθε ομάδα παίρνει ένα ριμπάουντ-έκπληξη ανά αγώνα
+        function rbShouldFire(rb) {
+            if (gameMode !== '1v1' || rbUsed[rb] || isFiftyFifty) return false;
+            if (window.__qbForceRebound) return true;
+            // Όσο λιγοστεύουν οι ερωτήσεις πολλαπλής επιλογής, τόσο πιο σίγουρο να έρθει
+            const left = activeDb.filter(q => !q.played && q.type === 'mcq' && q !== currentQ && q.id !== currentQ.id).length;
+            if (left <= 2) return true;
+            return Math.random() < 0.35;
+        }
         const inQuestion = () => document.getElementById('question-screen').style.display === 'flex';
         const NO_STEAL = ['top5', 'higher_lower', 'score'];
         let rbPhase = '';   // 'armed': απαντάει ο αντίπαλος · 'rebound': απαντάει η ομάδα του ριμπάουντ
@@ -8980,15 +8996,15 @@ html, body {
         // ---------- Κουμπιά ----------
         function ensureButtons() {
             [1, 2].forEach(n => {
-                const j = document.getElementById(`ll-joker-${n}`);
-                if (j) j.remove();
-                if (!document.getElementById(`ll-steal-${n}`)) {
+                const old = document.getElementById(`ll-steal-${n}`);
+                if (old) old.remove();
+                if (!document.getElementById(`ll-joker-${n}`)) {
                     const b = document.createElement('button');
-                    b.className = 'll-btn btn-steal';
-                    b.id = `ll-steal-${n}`;
-                    b.title = 'Ριμπάουντ';
-                    b.innerHTML = `${window.STEAL_ICON}<span class="ll-label"> Ριμπάουντ</span>`;
-                    b.onclick = () => window.useSteal(n);
+                    b.className = 'll-btn btn-joker';
+                    b.id = `ll-joker-${n}`;
+                    b.title = 'Joker: +2 ή −1';
+                    b.innerHTML = `🃏<span class="ll-label"> Joker</span>`;
+                    b.onclick = () => window.useJoker(n);
                     const box = document.getElementById(`ll-box-${n}`);
                     if (box) box.appendChild(b);
                 }
@@ -9077,10 +9093,7 @@ html, body {
                 `Απαντάνε πρώτα οι «${esc(tName(owner))}». Αν κάνουν λάθος, παίζετε εσείς για +${stealPts()}.` +
                 (mcq ? '' : ' Πείτε κι εσείς την απάντησή σας πριν την αποκάλυψη.'));
         }
-        window.useSteal = function (team) {
-            if (window.__llIntro) window.__llIntro(team, 'steal', () => realSteal(team));
-            else realSteal(team);
-        };
+        window.useSteal = function () {};   // από το v42 το ριμπάουντ έρχεται μόνο του, ως έκπληξη
 
         // Τέλος ερώτησης με ριμπάουντ: ο αντίπαλος έκανε λάθος, η ομάδα του ριμπάουντ το βρήκε (ok) ή όχι.
         function resolveStolen(ok) {
@@ -9094,7 +9107,7 @@ html, body {
             }
             stealBy = 0; rbPhase = ''; hideStealBtn();
             _resolveTurn(false);            // ο αντίπαλος έκανε λάθος· η σειρά αλλάζει κανονικά
-            setTimeout(() => llToast(ok ? `Ριμπάουντ! +${pts} για τους «${tName(rb)}»` : 'Λάθος και οι δύο ομάδες', STEAL_TOAST), 1700);
+            setTimeout(() => llToast(ok ? `Ριμπάουντ! +${pts} για τους «${tName(rb)}»` : 'Χαμένο ριμπάουντ', STEAL_TOAST), 1700);
         }
 
         function blockedNow(type) {
@@ -9149,6 +9162,17 @@ html, body {
         const _checkMcq = window.checkMcq;
         window.checkMcq = function (btn, idx) {
             const ok = idx === currentQ.correctIdx;
+            if (!stealBy && !ok && currentQ.type === 'mcq') {
+                const rb = currentTurn === 1 ? 2 : 1;
+                if (rbShouldFire(rb)) {
+                    rbUsed[rb] = true;
+                    stealBy = rb; rbPhase = 'rebound';
+                    btn.classList.add('wrong-ans'); btn.disabled = true;
+                    showChip();
+                    stealFx(currentTurn, rb, 'ΡΙΜΠΑΟΥΝΤ!', `Λάθος των «${esc(tName(currentTurn))}»! Οι «${esc(tName(rb))}» έχουν μία ευκαιρία: σωστή απάντηση = +1.`);
+                    return;
+                }
+            }
             if (stealBy && rbPhase === 'armed' && !ok) {
                 // Ο αντίπαλος έκανε λάθος: δεν δείχνουμε ακόμα τη σωστή, παίζει το ριμπάουντ
                 btn.classList.add('wrong-ans'); btn.disabled = true;
@@ -9187,12 +9211,13 @@ html, body {
         const _useLL = window.useLL;
         window.useLL = function (team, type) { if (blockedNow(type)) return; _useLL(team, type); };
 
-        // Νέος αγώνας: ριμπάουντ διαθέσιμο, Joker εκτός
+        // Νέος αγώνας: Joker διαθέσιμο, ριμπάουντ «έκπληξη» μία φορά για κάθε ομάδα
         function resetLL() {
-            if (typeof t1LL !== 'undefined') { t1LL.steal = true; t1LL.joker = false; }
-            if (typeof t2LL !== 'undefined') { t2LL.steal = true; t2LL.joker = false; }
+            if (typeof t1LL !== 'undefined') { t1LL.steal = false; t1LL.joker = true; }
+            if (typeof t2LL !== 'undefined') { t2LL.steal = false; t2LL.joker = true; }
+            rbUsed = { 1: false, 2: false };
             ensureButtons();
-            [1, 2].forEach(n => { const b = document.getElementById(`ll-steal-${n}`); if (b) b.classList.remove('used-ll'); });
+            [1, 2].forEach(n => { const b = document.getElementById(`ll-joker-${n}`); if (b) b.classList.remove('used-ll'); });
         }
         ['finalizeSetupAndStart'].forEach(fn => {
             const f = window[fn];
@@ -9727,6 +9752,23 @@ ${lower}
         const r = _oq(id, conf);
         try { if (currentQ) qbMarkSeen(currentQ); } catch (e) {}
         return r;
+    };
+})();
+</script>
+
+<script>
+/* v42: Joker — παίζεται μόνο πριν απαντήσεις */
+(function () {
+    const _uj = window.useJoker;
+    window.useJoker = function (team) {
+        const inQ = document.getElementById('question-screen').style.display === 'flex';
+        if (inQ && currentQ) {
+            const done = currentQ.type === 'mcq'
+                ? [...document.querySelectorAll('#mc-grid .mc-option, #fifty-box .mc-option')].some(b => b.disabled)
+                : (document.getElementById('btn-show') || {}).style?.display === 'none';
+            if (done) { qbNotice('Το Joker μπαίνει πριν απαντήσετε'); return; }
+        }
+        return _uj(team);
     };
 })();
 </script>

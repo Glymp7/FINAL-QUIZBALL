@@ -6850,6 +6850,34 @@ html, body {
 
 		let recentlyUsedQuestions = JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
 
+		// ---- Μνήμη «τι έχω δει» (v40) ----
+		// Κλειδί ανά ερώτηση (σταθερό hash από κατηγορία/εκφώνηση/απάντηση).
+		function qbKey(q) {
+		    const t = `${q.cat}|${q.type}|${q.q || ''}|${q.title || ''}|${q.a || ''}`;
+		    let h = 2166136261;
+		    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+		    return (h >>> 0).toString(36);
+		}
+		let qbSeen = new Set(), qbRecent = [];
+		try {
+		    qbSeen = new Set(JSON.parse(localStorage.getItem('quizball_seen_v2') || '[]'));
+		    qbRecent = JSON.parse(localStorage.getItem('quizball_recent_v2') || '[]');
+		    localStorage.removeItem(STORAGE_KEYS.pool); // παλιά αποθηκευμένη «δεξαμενή» με παλιές εκδόσεις ερωτήσεων
+		} catch (e) {}
+		function qbSaveSeen() {
+		    try {
+		        localStorage.setItem('quizball_seen_v2', JSON.stringify([...qbSeen]));
+		        localStorage.setItem('quizball_recent_v2', JSON.stringify(qbRecent.slice(-200)));
+		    } catch (e) {}
+		}
+		function qbMarkSeen(q) {
+		    if (!q) return;
+		    const k = qbKey(q);
+		    qbSeen.add(k);
+		    qbRecent = qbRecent.filter(x => x !== k); qbRecent.push(k);
+		    qbSaveSeen();
+		}
+
 		function getQuestionMemoryKey(q) {
 		    return `${q.cat}|${q.p}|${q.type}|${q.q || ""}|${q.a || q.title || ""}`;
 		}
@@ -7291,11 +7319,7 @@ html, body {
 		        }
 		    }
 		
-		    if (!Array.isArray(globalPool) || globalPool.length < 25) {
-		        globalPool = JSON.parse(JSON.stringify(ALL_QUESTIONS));
-		        shuffle(globalPool);
-		        localStorage.setItem(STORAGE_KEYS.pool, JSON.stringify(globalPool));
-		    }
+		    globalPool = []; // δεν χρησιμοποιείται πια (v40): οι ερωτήσεις διαλέγονται πάντα από την τρέχουσα έκδοση
 		}
 		
 		initGlobalPool();
@@ -7492,79 +7516,38 @@ html, body {
             };
             let guard = 0;
 
+            // Επιλογή ερωτήσεων: πρώτα όσες δεν έχεις δει ποτέ σε αυτή τη συσκευή.
+            // Όταν τελειώσουν όλες σε μια κατηγορία/επίπεδο, ξεκινάει νέος κύκλος
+            // (εκτός από όσες βγήκαν στους τελευταίους αγώνες).
+            const isDupIn = (result, cat, q) => {
+                if (cat === "Ποιος Λείπει;") {
+                    if (q.q) { const prefix = q.q.substring(0, 15); if (result.some(r => r.q && r.q.startsWith(prefix))) return true; }
+                } else if (cat === "Βρες το Σκορ") {
+                    if (result.some(r => r.title === q.title)) return true;
+                } else if (cat === "Top 5") {
+                    if (result.some(r => r.q === q.q)) return true;
+                } else if (result.some(r => r.a === q.a)) return true;
+                return sessionKeys.has(sessionKey(q));
+            };
             const getQ = (cat, points, count) => {
-                let result = [];
-                for(let i=0; i<count; i++) {
-                   let idx = globalPool.findIndex(q => 
-					    q.cat === cat && 
-					    q.p === points && 
-					    !wasRecentlyUsed(q)
-					);
-					                    
-                    if (idx === -1) {
-					    let refill = ALL_QUESTIONS.filter(q => 
-					        q.cat === cat && 
-					        q.p === points && 
-					        !wasRecentlyUsed(q)
-					    );
-					
-					    // Αν όλες έχουν παιχτεί πρόσφατα, χαλαρώνουμε τον κανόνα
-					    if (refill.length === 0) {
-					        refill = ALL_QUESTIONS.filter(q => q.cat === cat && q.p === points);
-					    }
-					
-					    for (let j = refill.length - 1; j > 0; j--) {
-					        const k = Math.floor(Math.random() * (j + 1));
-					        [refill[j], refill[k]] = [refill[k], refill[j]];
-					    }
-					
-					    globalPool.push(...refill);
-					
-					    idx = globalPool.findIndex(q => 
-					        q.cat === cat && 
-					        q.p === points && 
-					        !wasRecentlyUsed(q)
-					    );
-					
-					    // Αν πάλι δεν βρήκε λόγω μνήμης, πάρε οποιαδήποτε διαθέσιμη
-					    if (idx === -1) {
-					        idx = globalPool.findIndex(q => q.cat === cat && q.p === points);
-					    }
-					}
-
-                    if(idx > -1) {
-					    let q = globalPool.splice(idx, 1)[0];
-					
-					    let isDuplicate = false;
-                        
-                        if (cat === "Ποιος Λείπει;") {
-                            if (q.q) {
-                                let prefix = q.q.substring(0, 15);
-                                isDuplicate = result.some(r => r.q && r.q.startsWith(prefix));
-                            }
-                        } else if (cat === "Βρες το Σκορ") {
-                            isDuplicate = result.some(r => r.title === q.title);
-                        } else if (cat === "Top 5") {
-                            // Στο Top 5 η απάντηση (a) είναι κενή, οπότε ελέγχουμε την εκφώνηση της ερώτησης!
-                            isDuplicate = result.some(r => r.q === q.q);
-                        } else {
-                            // Στις υπόλοιπες ελέγχουμε να μην πέσει η ίδια απάντηση
-                            isDuplicate = result.some(r => r.a === q.a);
-                        }
-
-                        if (!isDuplicate && sessionKeys.has(sessionKey(q)) && guard < 400) {
-                            isDuplicate = true;
-                        }
-                        guard++;
-
-                        if (!isDuplicate) {
-						    sessionKeys.add(sessionKey(q));
-						    rememberQuestion(q);
-						    result.push({...q, played: false, id: Math.random()});
-						} else {
-						    i--; // Πέσαμε σε διπλότυπη, ξαναδοκιμάζουμε!
-						}
+                const result = [];
+                const bucket = ALL_QUESTIONS.filter(q => q.cat === cat && q.p === points);
+                if (!bucket.length) return result;
+                const pickFrom = list => {
+                    const ok = list.filter(q => !isDupIn(result, cat, q));
+                    return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
+                };
+                for (let i = 0; i < count; i++) {
+                    let q = pickFrom(bucket.filter(x => !qbSeen.has(qbKey(x))));
+                    if (!q) {
+                        // Ο κύκλος τελείωσε: όλες έχουν βγει. Νέος κύκλος για αυτή την κατηγορία/επίπεδο.
+                        bucket.forEach(x => qbSeen.delete(qbKey(x)));
+                        const recent = new Set(qbRecent.slice(-80));
+                        q = pickFrom(bucket.filter(x => !recent.has(qbKey(x)))) || pickFrom(bucket);
                     }
+                    if (!q) break;
+                    sessionKeys.add(sessionKey(q));
+                    result.push({ ...q, played: false, id: Math.random() });
                 }
                 return result;
             };
@@ -7593,8 +7576,7 @@ html, body {
 			activeDb.forEach(q => {
 			    q.isHot = q.cat === hotCategory;
 			});
-            // Η ΜΝΗΜΗ ΑΛΛΑΞΕ ΣΕ v.19 ΓΙΑ ΑΣΦΑΛΕΙΑ
-            localStorage.setItem(STORAGE_KEYS.pool, JSON.stringify(globalPool));
+            qbSaveSeen();
         }
 
         function renderBoard() {
@@ -9701,6 +9683,18 @@ ${lower}
             const parts = currentQ.a.split(' / ').map(x => x.trim()).filter(Boolean);
             box.innerHTML = `<span class="ans-label">Σωστή είναι οποιαδήποτε από αυτές:</span><span class="ans-chips">${parts.map(p => `<span class="ans-chip">${esc(p)}</span>`).join('')}</span>`;
         }
+        return r;
+    };
+})();
+</script>
+
+<script>
+/* v40: μια ερώτηση μετράει ως «την είδα» μόλις ανοίξει */
+(function () {
+    const _oq = window.openQuestion;
+    window.openQuestion = function (id, conf) {
+        const r = _oq(id, conf);
+        try { if (currentQ) qbMarkSeen(currentQ); } catch (e) {}
         return r;
     };
 })();

@@ -1,0 +1,26 @@
+name: Έλεγχος Quizball
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Εγκατάσταση Playwright
+        run: |
+          npm install --no-save playwright@1.47.2
+          npx playwright install --with-deps chromium
+      - name: Τοπικός server
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          sleep 2
+      - name: Έλεγχος ερωτήσεων και οθονών
+        run: node tests/smoke.js

@@ -4430,6 +4430,12 @@ html, body {
 .ll-btn.btn-var { --llc: #8f7dff; --llc-t: #c9c0ff; }
 .ll-btn.btn-steal { --llc: #22c39a; --llc-t: #8ff0d4; }
 #header .ll-btn:active, .team-box .ll-btn:active { transform: scale(.96); }
+
+/* v41: κουμπί «σωστό ριμπάουντ» σε όλο το πλάτος */
+#header .ll-btn.btn-steal { padding: 0 2px !important; }
+#header .ll-btn.btn-steal .steal-ico { display: none !important; }
+#header .ll-btn.btn-steal .ll-label { display: inline !important; font-size: min(12px, 2.8vw) !important; letter-spacing: -.2px; white-space: nowrap; }
+#btn-steal.btn-steal-ok { flex: 1 1 100% !important; order: 5; background: linear-gradient(180deg, #22c39a, #12977a) !important; color: #fff; font-family: var(--font-display); font-weight: 900; }
     </style>
 </head>
 <body>
@@ -8628,10 +8634,10 @@ html, body {
                 when: 'Μέσα στην ερώτηση',
                 text: 'Ο διαιτητής «βλέπει το βίντεο» και σου δίνει ένα στοιχείο για την απάντηση.',
                 note: 'Οι πόντοι της ερώτησης δεν αλλάζουν. Δεν παίζεται στο Top 5.' },
-            steal: { icon: '', cls: 'steal', title: 'Κλέψιμο',
+            steal: { icon: '', cls: 'steal', title: 'Ριμπάουντ',
                 when: 'Στην ερώτηση του αντιπάλου, πριν απαντήσει',
-                text: 'Παίρνετε εσείς την ερώτηση: ο αντίπαλος δεν απαντάει. Σωστή απάντηση = όλοι οι πόντοι της ερώτησης, λάθος = −1. Μετά παίζει ο αντίπαλος, γιατί το κλέψιμο «τρώει» τη δική σας σειρά.',
-                note: 'Σε ερώτηση που κλάπηκε δεν παίζονται βοήθειες. Δεν γίνεται αν ο αντίπαλος έχει βάλει x2 ή έχει ήδη παίξει βοήθεια, ούτε στο Top 5.' },
+                text: 'Ο αντίπαλος απαντάει κανονικά. Αν κάνει λάθος, απαντάτε εσείς: σωστό = οι πόντοι της ερώτησης, λάθος = τίποτα. Αν το βρει ο αντίπαλος, το ριμπάουντ χάνεται. Η σειρά σας δεν αλλάζει.',
+                note: 'Μία φορά τον αγώνα. Δεν παίζεται στο Top 5, στο Higher or Lower και στο Βρες το Σκορ, ούτε αν ο αντίπαλος έχει παίξει 50:50.' },
             joker: { icon: '🃏', cls: 'joker', title: 'Joker',
                 when: 'Μέσα στην ερώτηση, αντί να απαντήσεις',
                 text: 'Ρίσκο: η ερώτηση κλείνει και γυρίζει ο «κουλοχέρης». Μία στις δύο παίρνεις +2 πόντους, αλλιώς χάνεις 1.',
@@ -8698,7 +8704,7 @@ html, body {
             { icon: '🧑‍⚖️', title: 'Ποιος κρίνει',
               text: 'Η ομάδα απαντάει φωναχτά. Ένας κάνει τον διαιτητή: πατάει «Αποκάλυψη απάντησης» και μετά «Σωστό» ή «Λάθος». Το λάθος δεν αφαιρεί πόντους, απλώς περνάει η σειρά.' },
             { icon: '🛟', title: 'Οι βοήθειες',
-              text: 'Κάθε ομάδα έχει από μία φορά: 50:50, x2, VAR και Κλέψιμο. Παίζονται σε όλες τις κατηγορίες εκτός από το Top 5. Με το Κλέψιμο απαντάτε εσείς την ερώτηση του αντιπάλου (σωστό: όλοι οι πόντοι, λάθος: −1), αλλά χάνετε την επόμενη σειρά σας. Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
+              text: 'Κάθε ομάδα έχει από μία φορά: 50:50, x2, VAR και Ριμπάουντ. Παίζονται σε όλες τις κατηγορίες εκτός από το Top 5. Με το Ριμπάουντ, αν ο αντίπαλος απαντήσει λάθος, απαντάτε εσείς για τους πόντους της ερώτησης. Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
             { icon: '🥅', title: 'Ισοπαλία; Πέναλτι!',
               text: 'Αν τελειώσει ισόπαλο, πάτε στα πέναλτι με δύσκολες ερωτήσεις: κάθε σωστή είναι γκολ. Πέντε η κάθε ομάδα και, αν χρειαστεί, ξανά ένα-ένα μέχρι να κριθεί.' },
             { icon: '🎯', title: 'Προπόνηση',
@@ -8959,16 +8965,17 @@ html, body {
         const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const tName = n => (n === 1 ? team1 : team2).name || ('Ομάδα ' + n);
         const tCol = n => { const el = document.getElementById(`t${n}-color`); return (el && el.value) || (n === 1 ? '#1f6fd1' : '#e04848'); };
-        const stealPts = () => getQuestionPoints();
+        const stealPts = () => (currentQ ? currentQ.p : 0);
         const inQuestion = () => document.getElementById('question-screen').style.display === 'flex';
-        const NO_STEAL = ['top5'];
+        const NO_STEAL = ['top5', 'higher_lower', 'score'];
+        let rbPhase = '';   // 'armed': απαντάει ο αντίπαλος · 'rebound': απαντάει η ομάδα του ριμπάουντ
         const STEAL_TOAST = '#11806a';
 
         window.STEAL_ICON = `<svg class="steal-ico" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M3 22 C 9 10, 19 8, 27 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/>
-            <path d="M23 8 L28 13 L22 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="9" cy="23" r="6" fill="#fff" stroke="currentColor" stroke-width="2"/>
-            <path d="M9 19.6 L11.6 21.4 L10.6 24.4 L7.4 24.4 L6.4 21.4 Z" fill="currentColor"/></svg>`;
+            <path d="M4 6 L13 24 L22 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 4.5"/>
+            <path d="M3 27 H29" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="24" cy="8" r="5.5" fill="#fff" stroke="currentColor" stroke-width="2"/>
+            <path d="M24 4.9 L26.4 6.6 L25.5 9.4 L22.5 9.4 L21.6 6.6 Z" fill="currentColor"/></svg>`;
 
         // ---------- Κουμπιά ----------
         function ensureButtons() {
@@ -8979,8 +8986,8 @@ html, body {
                     const b = document.createElement('button');
                     b.className = 'll-btn btn-steal';
                     b.id = `ll-steal-${n}`;
-                    b.title = 'Κλέψιμο';
-                    b.innerHTML = `${window.STEAL_ICON}<span class="ll-label"> Κλέψιμο</span>`;
+                    b.title = 'Ριμπάουντ';
+                    b.innerHTML = `${window.STEAL_ICON}<span class="ll-label"> Ριμπάουντ</span>`;
                     b.onclick = () => window.useSteal(n);
                     const box = document.getElementById(`ll-box-${n}`);
                     if (box) box.appendChild(b);
@@ -9007,7 +9014,10 @@ html, body {
             if (!c) return;
             if (!stealBy) { c.classList.remove('on'); return; }
             c.style.setProperty('--sc', tCol(stealBy));
-            c.innerHTML = `${window.STEAL_ICON}<span>Απαντάνε οι <b>«${esc(tName(stealBy))}»</b> · +${stealPts()} / −1</span>`;
+            const owner = stealBy === 1 ? 2 : 1;
+            c.innerHTML = rbPhase === 'rebound'
+                ? `${window.STEAL_ICON}<span>Ριμπάουντ: απαντάνε οι <b>«${esc(tName(stealBy))}»</b> · +${stealPts()}</span>`
+                : `${window.STEAL_ICON}<span>Ριμπάουντ <b>«${esc(tName(stealBy))}»</b> αν υπάρξει λάθος · +${stealPts()}</span>`;
             c.classList.add('on');
         }
 
@@ -9050,55 +9060,55 @@ html, body {
             if (gameMode !== '1v1') return;
             const st = team === 1 ? t1LL : t2LL;
             if (!st || !st.steal) return;
-            if (!inQuestion() || !currentQ) { llToast('Το Κλέψιμο παίζεται μέσα στην ερώτηση του αντιπάλου', STEAL_TOAST); return; }
-            if (currentTurn === team) { llToast('Το Κλέψιμο το παίζει η ομάδα που ΔΕΝ έχει σειρά', STEAL_TOAST); return; }
+            if (!inQuestion() || !currentQ) { llToast('Το Ριμπάουντ παίζεται μέσα στην ερώτηση του αντιπάλου', STEAL_TOAST); return; }
+            if (currentTurn === team) { llToast('Το Ριμπάουντ το παίζει η ομάδα που ΔΕΝ έχει σειρά', STEAL_TOAST); return; }
             if (stealBy) return;
-            if (NO_STEAL.includes(currentQ.type)) { llToast('Το Κλέψιμο δεν παίζεται σε αυτή την κατηγορία', STEAL_TOAST); return; }
-            if (isDouble) { llToast('Σε ερώτηση με x2 δεν γίνεται κλέψιμο', STEAL_TOAST); return; }
-            if (isFiftyFifty || varThisQ) { llToast('Ο αντίπαλος έχει ήδη παίξει βοήθεια, δεν γίνεται κλέψιμο', STEAL_TOAST); return; }
-            if (answered()) { llToast('Αργά! Το Κλέψιμο μπαίνει πριν δοθεί απάντηση', STEAL_TOAST); return; }
+            if (NO_STEAL.includes(currentQ.type)) { llToast('Το Ριμπάουντ δεν παίζεται σε αυτή την κατηγορία', STEAL_TOAST); return; }
+            if (isFiftyFifty) { llToast('Ο αντίπαλος έπαιξε 50:50, δεν μένει χώρος για ριμπάουντ', STEAL_TOAST); return; }
+            if (answered()) { llToast('Αργά! Το Ριμπάουντ μπαίνει πριν απαντήσει ο αντίπαλος', STEAL_TOAST); return; }
 
             st.steal = false;
             document.getElementById(`ll-steal-${team}`).classList.add('used-ll');
-            stealBy = team; stealPhase = 'steal';
+            stealBy = team; rbPhase = 'armed';
             showChip();
-            const other = team === 1 ? 2 : 1;
-            stealFx(other, team, 'ΚΛΕΨΙΜΟ!',
-                `Την ερώτηση την απαντάνε οι «${esc(tName(team))}»: σωστό +${stealPts()}, λάθος −1. Την επόμενη την παίζουν οι «${esc(tName(other))}», γιατί το κλέψιμο «τρώει» τη σειρά σας.`);
+            const owner = team === 1 ? 2 : 1;
+            const mcq = currentQ.type === 'mcq';
+            stealFx(owner, team, 'ΡΙΜΠΑΟΥΝΤ!',
+                `Απαντάνε πρώτα οι «${esc(tName(owner))}». Αν κάνουν λάθος, παίζετε εσείς για +${stealPts()}.` +
+                (mcq ? '' : ' Πείτε κι εσείς την απάντησή σας πριν την αποκάλυψη.'));
         }
         window.useSteal = function (team) {
             if (window.__llIntro) window.__llIntro(team, 'steal', () => realSteal(team));
             else realSteal(team);
         };
 
+        // Τέλος ερώτησης με ριμπάουντ: ο αντίπαλος έκανε λάθος, η ομάδα του ριμπάουντ το βρήκε (ok) ή όχι.
         function resolveStolen(ok) {
-            const thief = stealBy, victim = thief === 1 ? 2 : 1;
-            const team = thief === 1 ? team1 : team2;
+            const rb = stealBy, team = rb === 1 ? team1 : team2;
+            const pts = stealPts();
             if (ok) {
-                const pts = stealPts();
                 team.score += pts;
-                gameStats[`team${thief}Correct`]++;
+                gameStats[`team${rb}Correct`]++;
                 gameStats.categoryPoints[currentQ.cat] = (gameStats.categoryPoints[currentQ.cat] || 0) + pts;
                 if (currentQ.isHot) gameStats.hotPoints++;
-            } else {
-                team.score = Math.max(0, team.score - 1);
-                gameStats[`team${thief}Wrong`]++;
             }
-            stealBy = 0; stealPhase = '';
-            currentTurn = victim;           // ο αντίπαλος έχασε την ερώτηση, οπότε παίζει αυτός την επόμενη
-            _resolveTurn('skip');
-            setTimeout(() => llToast(`Παίζουν οι «${tName(victim)}»: το κλέψιμο «έφαγε» τη σειρά των «${tName(thief)}»`, STEAL_TOAST), 1900);
+            stealBy = 0; rbPhase = ''; hideStealBtn();
+            _resolveTurn(false);            // ο αντίπαλος έκανε λάθος· η σειρά αλλάζει κανονικά
+            setTimeout(() => llToast(ok ? `Ριμπάουντ! +${pts} για τους «${tName(rb)}»` : 'Λάθος και οι δύο ομάδες', STEAL_TOAST), 1700);
         }
 
-        function blockedNow() {
-            if (stealBy && inQuestion()) { llToast('Η ερώτηση έχει κλαπεί: δεν παίζονται βοήθειες', STEAL_TOAST); return true; }
+        function blockedNow(type) {
+            if (stealBy && inQuestion() && (rbPhase === 'rebound' || type === 'fifty')) {
+                llToast(rbPhase === 'rebound' ? 'Στο ριμπάουντ δεν παίζονται βοήθειες' : 'Με ενεργό ριμπάουντ δεν παίζεται 50:50', STEAL_TOAST);
+                return true;
+            }
             return false;
         }
 
         // ---------- Σύνδεση με τις υπάρχουσες συναρτήσεις ----------
         const _openQuestion = window.openQuestion;
         window.openQuestion = function (id, conf) {
-            stealBy = 0; stealPhase = ''; varThisQ = false;
+            stealBy = 0; stealPhase = ''; rbPhase = ''; varThisQ = false;
             _openQuestion(id, conf);
             ensureButtons(); hideStealBtn(); showChip();
             if (currentQ && currentQ.type === 'top5' && isDouble && gameMode === '1v1') {
@@ -9117,12 +9127,16 @@ html, body {
         const _revealAnswer = window.revealAnswer;
         window.revealAnswer = function () {
             _revealAnswer();
-            if (stealBy && currentQ.type === 'score') {
-                const lbl = document.getElementById('lbl-active-team');
-                if (lbl) lbl.innerText = `ΚΛΕΨΙΜΟ · ΑΠΑΝΤΑΝΕ ΟΙ «${tName(stealBy)}» (ΛΑΘΟΣ: −1)`;
-            } else if (stealBy) {
-                document.getElementById('btn-correct').textContent = `ΣΩΣΤΟ · ${tName(stealBy)} +${stealPts()}`;
-                document.getElementById('btn-wrong').textContent = `ΛΑΘΟΣ · ${tName(stealBy)} −1`;
+            if (stealBy && rbPhase === 'armed') {
+                const owner = stealBy === 1 ? 2 : 1;
+                document.getElementById('btn-correct').textContent = `ΣΩΣΤΟ · ${tName(owner)}`;
+                document.getElementById('btn-wrong').textContent = 'ΛΑΘΟΣ · ΚΑΝΕΙΣ';
+                const b = document.getElementById('btn-steal');
+                if (b) {
+                    b.textContent = `ΡΙΜΠΑΟΥΝΤ ΣΩΣΤΟ · ${tName(stealBy)} +${stealPts()}`;
+                    b.onclick = () => resolveStolen(true);
+                    b.style.display = 'block';
+                }
             }
         };
 
@@ -9134,19 +9148,36 @@ html, body {
         }
         const _checkMcq = window.checkMcq;
         window.checkMcq = function (btn, idx) {
+            const ok = idx === currentQ.correctIdx;
+            if (stealBy && rbPhase === 'armed' && !ok) {
+                // Ο αντίπαλος έκανε λάθος: δεν δείχνουμε ακόμα τη σωστή, παίζει το ριμπάουντ
+                btn.classList.add('wrong-ans'); btn.disabled = true;
+                rbPhase = 'rebound'; showChip();
+                stealFx(stealBy === 1 ? 2 : 1, stealBy, 'ΡΙΜΠΑΟΥΝΤ!', `Λάθος! Διαλέγουν τώρα οι «${esc(tName(stealBy))}» για +${stealPts()}.`);
+                return;
+            }
+            if (stealBy && rbPhase === 'rebound') {
+                if (ok) btn.classList.add('correct-ans');
+                else { btn.classList.add('wrong-ans'); document.getElementById(`opt-${currentQ.correctIdx}`).classList.add('correct-ans'); }
+                document.querySelectorAll('#mc-grid .mc-option').forEach(b => b.disabled = true);
+                document.getElementById('admin-controls').style.display = 'flex';
+                ['btn-show', 'btn-correct', 'btn-wrong'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+                const next = document.getElementById('btn-next');
+                next.style.display = 'block';
+                next.style.background = ok ? '#00b894' : '#d63031';
+                next.innerText = ok ? `ΣΩΣΤΟ ΡΙΜΠΑΟΥΝΤ · ${tName(stealBy)} +${stealPts()} ➔` : 'ΛΑΘΟΣ ΚΑΙ ΟΙ ΔΥΟ ➔';
+                next.onclick = () => resolveStolen(ok);
+                return;
+            }
             _checkMcq(btn, idx);
-            if (stealBy) relabelNext(idx === currentQ.correctIdx);
         };
         const _checkHL = window.checkHLAnswer;
-        if (_checkHL) window.checkHLAnswer = function (txt) {
-            _checkHL(txt);
-            if (stealBy) relabelNext(txt === currentQ.a);
-        };
+        if (_checkHL) window.checkHLAnswer = function (txt) { _checkHL(txt); };
 
         const _resolveTurn = window.resolveTurn;
         window.resolveTurn = function (st) {
-            if (stealBy && st !== 'skip') { resolveStolen(st === true); return; }
-            stealBy = 0; stealPhase = '';
+            if (stealBy && st === false) { resolveStolen(false); return; }
+            stealBy = 0; stealPhase = ''; rbPhase = '';
             hideStealBtn(); showChip();
             const bw = document.getElementById('btn-wrong'); if (bw) bw.textContent = 'ΛΑΘΟΣ (0)';
             const bc = document.getElementById('btn-correct'); if (bc) bc.textContent = 'ΣΩΣΤΟ';
@@ -9154,9 +9185,9 @@ html, body {
         };
 
         const _useLL = window.useLL;
-        window.useLL = function (team, type) { if (blockedNow()) return; _useLL(team, type); };
+        window.useLL = function (team, type) { if (blockedNow(type)) return; _useLL(team, type); };
 
-        // Νέος αγώνας: κλέψιμο διαθέσιμο, Joker εκτός
+        // Νέος αγώνας: ριμπάουντ διαθέσιμο, Joker εκτός
         function resetLL() {
             if (typeof t1LL !== 'undefined') { t1LL.steal = true; t1LL.joker = false; }
             if (typeof t2LL !== 'undefined') { t2LL.steal = true; t2LL.joker = false; }
@@ -9195,7 +9226,7 @@ html, body {
 
         const _triggerVAR = window.triggerVAR;
         window.triggerVAR = function (team) {
-            if (blockedNow()) return;
+            if (blockedNow('var')) return;
             if (currentQ && currentQ.type === 'top5' && inQuestion()) { qbNotice('Στο Top 5 δεν παίζονται βοήθειες'); return; }
             upgradeVar();
             const before = team === 1 ? t1LL.var : t2LL.var;

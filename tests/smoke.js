@@ -118,6 +118,40 @@ const fail = (where, msg) => problems.push(`✗ ${where}: ${msg}`);
     await ctx.close();
   }
 
+  // ---------- 4. Ριμπάουντ: λάθος του αντιπάλου → σωστό ριμπάουντ παίρνει τους πόντους ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, r => r.abort());
+    await p.addInitScript(() => { localStorage.setItem('quizball_howto_seen_v1', '1'); localStorage.setItem('quizball_ll_seen_v1', JSON.stringify({ fifty: 1, x2: 1, var: 1, steal: 1 })); });
+    await p.goto(URL); await p.waitForTimeout(1000);
+    await p.evaluate(() => openSetup()); await p.evaluate(() => start1v1()); await p.waitForTimeout(2800);
+    await p.evaluate(() => { selectAdvantage('play_first'); const bs = document.querySelectorAll('.opt-cat-btn'); bs[0].click(); bs[1].click(); finalizeSetupAndStart(); });
+    await p.waitForTimeout(4200);
+    const r = await p.evaluate(async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const q = ALL_QUESTIONS.find(x => x.cat === 'Ιστορία' && x.type === 'mcq' && x.p === 2);
+      activeDb.push({ ...q, id: 4242, played: false }); document.getElementById('board-screen').style.display = 'none';
+      openQuestion(4242, catConfig['Ιστορία']);
+      const owner = currentTurn, rb = owner === 1 ? 2 : 1;
+      const before = [team1.score, team2.score];
+      useSteal(rb); await sleep(50);
+      document.getElementById('opt-' + ((currentQ.correctIdx + 1) % 4)).click(); await sleep(50);
+      const correctHidden = !document.getElementById('opt-' + currentQ.correctIdx).classList.contains('correct-ans');
+      document.getElementById('opt-' + currentQ.correctIdx).click(); await sleep(50);
+      document.getElementById('btn-next').click(); await sleep(50);
+      const gained = (rb === 1 ? team1.score - before[0] : team2.score - before[1]);
+      return { correctHidden, gained, p: q.p, turn: currentTurn, rb };
+    });
+    if (!r.correctHidden) fail('ριμπάουντ', 'μετά το λάθος του αντιπάλου φάνηκε η σωστή απάντηση πριν παίξει το ριμπάουντ');
+    if (r.gained !== r.p) fail('ριμπάουντ', `η ομάδα του ριμπάουντ πήρε ${r.gained} αντί για ${r.p} πόντους`);
+    if (r.turn !== r.rb) fail('ριμπάουντ', 'η σειρά δεν πέρασε κανονικά στην επόμενη ομάδα');
+    errs.forEach(e => fail('ριμπάουντ', `σφάλμα JavaScript: ${e}`));
+    if (!problems.some(x => x.includes('ριμπάουντ'))) console.log('Ριμπάουντ: σωστό');
+    await ctx.close();
+  }
+
   await browser.close();
   if (problems.length) { console.log(`\n${problems.length} προβλήματα:\n` + problems.join('\n')); process.exit(1); }
   console.log('\n✓ Όλα εντάξει');

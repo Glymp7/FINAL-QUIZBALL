@@ -118,37 +118,52 @@ const fail = (where, msg) => problems.push(`✗ ${where}: ${msg}`);
     await ctx.close();
   }
 
-  // ---------- 4. Ριμπάουντ: λάθος του αντιπάλου → σωστό ριμπάουντ παίρνει τους πόντους ----------
+  // ---------- 4. Ριμπάουντ-έκπληξη & Joker ----------
   {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, r => r.abort());
-    await p.addInitScript(() => { localStorage.setItem('quizball_howto_seen_v1', '1'); localStorage.setItem('quizball_ll_seen_v1', JSON.stringify({ fifty: 1, x2: 1, var: 1, steal: 1 })); });
+    await p.addInitScript(() => { localStorage.setItem('quizball_howto_seen_v1', '1'); localStorage.setItem('quizball_ll_seen_v1', JSON.stringify({ fifty: 1, x2: 1, var: 1, steal: 1, joker: 1 })); });
     await p.goto(URL); await p.waitForTimeout(1000);
     await p.evaluate(() => openSetup()); await p.evaluate(() => start1v1()); await p.waitForTimeout(2800);
     await p.evaluate(() => { selectAdvantage('play_first'); const bs = document.querySelectorAll('.opt-cat-btn'); bs[0].click(); bs[1].click(); finalizeSetupAndStart(); });
     await p.waitForTimeout(4200);
     const r = await p.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms));
-      const q = ALL_QUESTIONS.find(x => x.cat === 'Ιστορία' && x.type === 'mcq' && x.p === 2);
-      activeDb.push({ ...q, id: 4242, played: false }); document.getElementById('board-screen').style.display = 'none';
-      openQuestion(4242, catConfig['Ιστορία']);
+      const open = id => { const q = ALL_QUESTIONS.find(x => x.cat === 'Ιστορία' && x.type === 'mcq' && x.p === 2); activeDb.push({ ...q, id, played: false }); document.getElementById('board-screen').style.display = 'none'; openQuestion(id, catConfig['Ιστορία']); return q; };
+      window.__qbForceRebound = true;
+      const q = open(4242);
       const owner = currentTurn, rb = owner === 1 ? 2 : 1;
       const before = [team1.score, team2.score];
-      useSteal(rb); await sleep(50);
       document.getElementById('opt-' + ((currentQ.correctIdx + 1) % 4)).click(); await sleep(50);
+      const fired = !!document.querySelector('#steal-chip.on');
       const correctHidden = !document.getElementById('opt-' + currentQ.correctIdx).classList.contains('correct-ans');
       document.getElementById('opt-' + currentQ.correctIdx).click(); await sleep(50);
       document.getElementById('btn-next').click(); await sleep(50);
       const gained = (rb === 1 ? team1.score - before[0] : team2.score - before[1]);
-      return { correctHidden, gained, p: q.p, turn: currentTurn, rb };
+      // Δεύτερη φορά για την ίδια ομάδα: δεν ξαναέρχεται
+      currentTurn = owner; open(4243);
+      document.getElementById('opt-' + ((currentQ.correctIdx + 1) % 4)).click(); await sleep(50);
+      const firedAgain = !!document.querySelector('#steal-chip.on');
+      resolveTurn('skip'); await sleep(50);
+      window.__qbForceRebound = false;
+      // Joker: η ερώτηση κλείνει, ±πόντοι, σειρά στον αντίπαλο
+      const jt = currentTurn; open(4244);
+      const s0 = (jt === 1 ? team1 : team2).score;
+      useJoker(jt); await sleep(6600);
+      const s1 = (jt === 1 ? team1 : team2).score;
+      return { fired, correctHidden, gained, turn: currentTurn, rb, firedAgain, jokerDelta: s1 - s0, jokerTurn: currentTurn, jt, flags: isDouble || isFiftyFifty };
     });
-    if (!r.correctHidden) fail('ριμπάουντ', 'μετά το λάθος του αντιπάλου φάνηκε η σωστή απάντηση πριν παίξει το ριμπάουντ');
-    if (r.gained !== r.p) fail('ριμπάουντ', `η ομάδα του ριμπάουντ πήρε ${r.gained} αντί για ${r.p} πόντους`);
-    if (r.turn !== r.rb) fail('ριμπάουντ', 'η σειρά δεν πέρασε κανονικά στην επόμενη ομάδα');
-    errs.forEach(e => fail('ριμπάουντ', `σφάλμα JavaScript: ${e}`));
-    if (!problems.some(x => x.includes('ριμπάουντ'))) console.log('Ριμπάουντ: σωστό');
+    if (!r.fired) fail('ριμπάουντ', 'δεν εμφανίστηκε το ριμπάουντ μετά το λάθος');
+    if (!r.correctHidden) fail('ριμπάουντ', 'φάνηκε η σωστή απάντηση πριν παίξει το ριμπάουντ');
+    if (r.gained !== 1) fail('ριμπάουντ', `πήρε ${r.gained} αντί για 1 πόντο`);
+    if (r.firedAgain) fail('ριμπάουντ', 'ήρθε δεύτερη φορά για την ίδια ομάδα');
+    if (![2, 3, -1, 0].includes(r.jokerDelta)) fail('joker', `μη αναμενόμενη αλλαγή σκορ ${r.jokerDelta}`);
+    if (r.jokerTurn === r.jt) fail('joker', 'η σειρά δεν πέρασε στον αντίπαλο');
+    if (r.flags) fail('joker', 'έμειναν ενεργά x2/50:50 μετά το Joker');
+    errs.forEach(e => fail('ριμπάουντ/joker', `σφάλμα JavaScript: ${e}`));
+    if (!problems.some(x => /ριμπάουντ|joker/.test(x))) console.log(`Ριμπάουντ: σωστό · Joker: ${r.jokerDelta > 0 ? '+' : ''}${r.jokerDelta}`);
     await ctx.close();
   }
 

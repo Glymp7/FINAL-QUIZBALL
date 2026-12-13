@@ -85,6 +85,11 @@ const fail = (where, msg) => problems.push(`✗ ${where}: ${msg}`);
             const r = el.getBoundingClientRect();
             if (r.width && (r.right > W + 2 || r.left < -2) && !el.closest('.cc-crest,.rt-club,#top5-container')) out.push(`ερώτηση ${i} [${q.cat}]: στοιχείο εκτός οθόνης (${el.id || el.className})`);
           });
+          // Τίποτα δεν «κόβεται» κάθετα: ό,τι δεν χωράει πρέπει να φαίνεται με scroll
+          document.querySelectorAll('.q-scroll-area > *').forEach(el => {
+            if (!el.offsetParent || getComputedStyle(el).overflowY !== 'hidden') return;
+            if (el.scrollHeight > el.clientHeight + 4) out.push(`ερώτηση ${i} [${q.cat}]: κομμένο περιεχόμενο (${el.id || el.className})`);
+          });
           const btn = document.getElementById('btn-show');
           if (btn && btn.offsetParent) btn.click();
           resolveTurn('skip');

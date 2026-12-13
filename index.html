@@ -4490,6 +4490,45 @@ html, body {
 #qb-report .qbr-send:disabled { opacity: .45; cursor: default; }
 #qb-report .qbr-share { display: block; width: 100%; margin-top: 10px; background: none; border: 0; color: #2f6fd1; font-size: 14px; font-weight: 700; padding: 6px; cursor: pointer; }
 #qb-report .qbr-share:disabled { opacity: .4; cursor: default; }
+/* ===== v48: ενιαία σκούρα παράθυρα στο ίδιο premium στυλ ===== */
+.lli-card, .ht-card, .qbc-card {
+    background: linear-gradient(180deg, var(--pr-surf2, #17212d), var(--pr-surf, #111923)) !important;
+    color: var(--pr-text, #eef3f8) !important; border: 1px solid var(--pr-line2, rgba(255,255,255,.14));
+}
+.lli-card h3, .ht-slide h3, .qbc-card h3 { color: var(--pr-text, #eef3f8) !important; }
+.lli-card p, .ht-slide p, .qbc-card p { color: #c9d4df !important; }
+.lli-card .lli-note, .lli-kicker, .ht-step { color: var(--pr-mute, #93a3b5) !important; }
+.lli-when { background: rgba(255,255,255,.08) !important; color: #dfe7ef !important; }
+.lli-icon { border-color: var(--pr-surf2, #17212d) !important; }
+.lli-cancel, .ht-back, #qbc-ok { background: rgba(255,255,255,.08) !important; color: var(--pr-text, #eef3f8) !important; }
+.lli-go, .ht-next, #qbc-cancel { background: var(--pr-gold, #f5c518) !important; color: #121820 !important; }
+#qbc-ok.is-danger { background: rgba(224,49,43,.16) !important; color: #ff8a84 !important; }
+.ht-skip { color: var(--pr-mute, #93a3b5) !important; padding: 10px 12px !important; top: 4px !important; right: 6px !important; }
+.ht-dots i { background: rgba(255,255,255,.22) !important; }
+.ht-dots i.on { background: var(--pr-gold, #f5c518) !important; }
+#qb-report .qbr-sheet { background: linear-gradient(180deg, var(--pr-surf2, #17212d), var(--pr-surf, #111923)); color: var(--pr-text, #eef3f8); border-top: 1px solid var(--pr-line2, rgba(255,255,255,.14)); }
+#qb-report p { color: #c9d4df; }
+#qb-report .qbr-reasons button { background: rgba(255,255,255,.06); border-color: var(--pr-line2, rgba(255,255,255,.14)); color: var(--pr-text, #eef3f8); }
+#qb-report .qbr-reasons button.is-on { background: var(--pr-gold, #f5c518); border-color: var(--pr-gold, #f5c518); color: #121820; }
+#qb-report textarea { background: rgba(255,255,255,.05); border-color: var(--pr-line2, rgba(255,255,255,.14)); color: var(--pr-text, #eef3f8); }
+#qb-report textarea::placeholder { color: var(--pr-mute, #93a3b5); }
+#qb-report .qbr-cancel { background: rgba(255,255,255,.08); color: var(--pr-text, #eef3f8); }
+#qb-report .qbr-share { color: #8ab8ff; }
+
+/* ===== v48: ευκολία για την παρέα ===== */
+/* Καθαρή ένδειξη ποια ομάδα παίζει, χωρίς να αλλάζει η κεφαλίδα */
+.score-box { position: relative; }
+.score-box.active-team-glow::after {
+    content: "ΠΑΙΖΕΙ"; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+    background: var(--pr-gold, #f5c518); color: #121820; font-family: var(--font-display); font-weight: 900;
+    font-size: 10px; letter-spacing: .6px; line-height: 1; padding: 4px 9px; border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.45); z-index: 3; pointer-events: none;
+}
+.score-box.active-team-glow h2::after { content: none !important; }
+/* Μεγαλύτερα σημεία πατήματος */
+#header .ll-btn, .team-box .ll-btn { min-height: 36px; }
+#qb-report-btn { width: 40px; height: 40px; top: 8px; right: 8px; }
+.howto-btn { min-height: 44px; }
     </style>
 </head>
 <body>
@@ -8840,7 +8879,7 @@ html, body {
         }
         function usedLL(st) {
             if (!st) return 0;
-            return ['fifty', 'x2', 'var', 'steal'].filter(k => st[k] === false).length;
+            return ['fifty', 'x2', 'var'].filter(k => st[k] === false).length;
         }
         function bestCat() {
             let best = null, pts = 0;
@@ -8970,7 +9009,7 @@ html, body {
                     ${statRow('Σωστές', t1c, t2c)}
                     ${statRow('Λάθη', t1w, t2w)}
                     ${statRow('Ευστοχία', acc(t1c, t1w), acc(t2c, t2w), v => v + '%')}
-                    ${statRow('Βοήθειες', usedLL(t1LL), usedLL(t2LL), v => v + '/4')}
+                    ${statRow('Βοήθειες', usedLL(t1LL), usedLL(t2LL), v => v + '/3')}
                 </div>
                 ${extras}
                 <div class="fs-actions">

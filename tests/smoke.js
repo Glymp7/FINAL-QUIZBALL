@@ -153,22 +153,17 @@ const fail = (where, msg) => problems.push(`✗ ${where}: ${msg}`);
       const firedAgain = !!document.querySelector('#steal-chip.on');
       resolveTurn('skip'); await sleep(50);
       window.__qbForceRebound = false;
-      // Joker: η ερώτηση κλείνει, ±πόντοι, σειρά στον αντίπαλο
-      const jt = currentTurn; open(4244);
-      const s0 = (jt === 1 ? team1 : team2).score;
-      useJoker(jt); await sleep(6600);
-      const s1 = (jt === 1 ? team1 : team2).score;
-      return { fired, correctHidden, gained, turn: currentTurn, rb, firedAgain, jokerDelta: s1 - s0, jokerTurn: currentTurn, jt, flags: isDouble || isFiftyFifty };
+      // Βοήθειες: ακριβώς 50:50, x2, VAR για κάθε ομάδα
+      const llIds = [1, 2].map(n => [...document.querySelectorAll(`#ll-box-${n} .ll-btn`)].map(b => b.className.match(/btn-(\w+)/)[1]).sort().join(','));
+      return { fired, correctHidden, gained, turn: currentTurn, rb, firedAgain, llIds };
     });
     if (!r.fired) fail('ριμπάουντ', 'δεν εμφανίστηκε το ριμπάουντ μετά το λάθος');
     if (!r.correctHidden) fail('ριμπάουντ', 'φάνηκε η σωστή απάντηση πριν παίξει το ριμπάουντ');
     if (r.gained !== 1) fail('ριμπάουντ', `πήρε ${r.gained} αντί για 1 πόντο`);
     if (r.firedAgain) fail('ριμπάουντ', 'ήρθε δεύτερη φορά για την ίδια ομάδα');
-    if (![2, 3, -1, 0].includes(r.jokerDelta)) fail('joker', `μη αναμενόμενη αλλαγή σκορ ${r.jokerDelta}`);
-    if (r.jokerTurn === r.jt) fail('joker', 'η σειρά δεν πέρασε στον αντίπαλο');
-    if (r.flags) fail('joker', 'έμειναν ενεργά x2/50:50 μετά το Joker');
+    r.llIds.forEach((x, i) => { if (x !== 'fifty,var,x2') fail('βοήθειες', `η ομάδα ${i + 1} έχει βοήθειες: ${x}`); });
     errs.forEach(e => fail('ριμπάουντ/joker', `σφάλμα JavaScript: ${e}`));
-    if (!problems.some(x => /ριμπάουντ|joker/.test(x))) console.log(`Ριμπάουντ: σωστό · Joker: ${r.jokerDelta > 0 ? '+' : ''}${r.jokerDelta}`);
+    if (!problems.some(x => /ριμπάουντ|βοήθειες/.test(x))) console.log('Ριμπάουντ: σωστό · Βοήθειες: 50:50, x2, VAR');
     await ctx.close();
   }
 

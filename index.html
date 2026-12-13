@@ -4448,6 +4448,10 @@ html, body {
 .q-scroll-area > * { flex-shrink: 0 !important; }
 #transfer-container { flex-shrink: 0 !important; height: auto !important; max-height: none !important; }
 #transfer-container > * { flex-shrink: 0 !important; }
+
+/* v44: τρεις βοήθειες — 50:50 και x2 πάνω, VAR σε όλο το πλάτος από κάτω */
+#ll-box-1 .btn-var, #ll-box-2 .btn-var { grid-column: 1 / -1; }
+#header .ll-btn.btn-var .ll-label { display: inline !important; }
     </style>
 </head>
 <body>
@@ -8717,7 +8721,7 @@ html, body {
             { icon: '🧑‍⚖️', title: 'Ποιος κρίνει',
               text: 'Η ομάδα απαντάει φωναχτά. Ένας κάνει τον διαιτητή: πατάει «Αποκάλυψη απάντησης» και μετά «Σωστό» ή «Λάθος». Το λάθος δεν αφαιρεί πόντους, απλώς περνάει η σειρά.' },
             { icon: '🛟', title: 'Οι βοήθειες',
-              text: 'Κάθε ομάδα έχει από μία φορά: 50:50, x2, VAR και Joker (ρουλέτα: +2 ή −1). Παίζονται σε όλες τις κατηγορίες εκτός από το Top 5. Και μια έκπληξη: σε μια τυχαία στιγμή, αν ο αντίπαλος απαντήσει λάθος, έρχεται Ριμπάουντ και έχετε μία ευκαιρία για +1 (μία φορά τον αγώνα για κάθε ομάδα). Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
+              text: 'Κάθε ομάδα έχει από μία φορά τρεις βοήθειες: 50:50 (φεύγουν δύο λάθος επιλογές), x2 (διπλοί πόντοι στην επόμενη ερώτηση) και VAR (ένα ουσιαστικό στοιχείο για την απάντηση). Και μια έκπληξη: σε μια τυχαία στιγμή, αν ο αντίπαλος απαντήσει λάθος, έρχεται Ριμπάουντ και έχετε μία ευκαιρία για +1 (μία φορά τον αγώνα για κάθε ομάδα). Την πρώτη φορά που πατάς μια βοήθεια, θα δεις τι ακριβώς κάνει.' },
             { icon: '🥅', title: 'Ισοπαλία; Πέναλτι!',
               text: 'Αν τελειώσει ισόπαλο, πάτε στα πέναλτι με δύσκολες ερωτήσεις: κάθε σωστή είναι γκολ. Πέντε η κάθε ομάδα και, αν χρειαστεί, ξανά ένα-ένα μέχρι να κριθεί.' },
             { icon: '🎯', title: 'Προπόνηση',
@@ -9004,7 +9008,9 @@ html, body {
             [1, 2].forEach(n => {
                 const old = document.getElementById(`ll-steal-${n}`);
                 if (old) old.remove();
-                if (!document.getElementById(`ll-joker-${n}`)) {
+                const jk = document.getElementById(`ll-joker-${n}`);
+                if (jk) jk.remove();
+                if (false) {
                     const b = document.createElement('button');
                     b.className = 'll-btn btn-joker';
                     b.id = `ll-joker-${n}`;
@@ -9217,13 +9223,13 @@ html, body {
         const _useLL = window.useLL;
         window.useLL = function (team, type) { if (blockedNow(type)) return; _useLL(team, type); };
 
-        // Νέος αγώνας: Joker διαθέσιμο, ριμπάουντ «έκπληξη» μία φορά για κάθε ομάδα
+        // Νέος αγώνας: βοήθειες 50:50, x2, VAR· ριμπάουντ «έκπληξη» μία φορά για κάθε ομάδα
         function resetLL() {
-            if (typeof t1LL !== 'undefined') { t1LL.steal = false; t1LL.joker = true; }
-            if (typeof t2LL !== 'undefined') { t2LL.steal = false; t2LL.joker = true; }
+            if (typeof t1LL !== 'undefined') { t1LL.steal = false; t1LL.joker = false; }
+            if (typeof t2LL !== 'undefined') { t2LL.steal = false; t2LL.joker = false; }
             rbUsed = { 1: false, 2: false };
             ensureButtons();
-            [1, 2].forEach(n => { const b = document.getElementById(`ll-joker-${n}`); if (b) b.classList.remove('used-ll'); });
+
         }
         ['finalizeSetupAndStart'].forEach(fn => {
             const f = window[fn];

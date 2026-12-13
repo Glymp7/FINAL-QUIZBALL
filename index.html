@@ -4515,20 +4515,6 @@ html, body {
 #qb-report .qbr-cancel { background: rgba(255,255,255,.08); color: var(--pr-text, #eef3f8); }
 #qb-report .qbr-share { color: #8ab8ff; }
 
-/* ===== v48: ευκολία για την παρέα ===== */
-/* Καθαρή ένδειξη ποια ομάδα παίζει, χωρίς να αλλάζει η κεφαλίδα */
-.score-box { position: relative; }
-.score-box.active-team-glow::after {
-    content: "ΠΑΙΖΕΙ"; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
-    background: var(--pr-gold, #f5c518); color: #121820; font-family: var(--font-display); font-weight: 900;
-    font-size: 10px; letter-spacing: .6px; line-height: 1; padding: 4px 9px; border-radius: 999px;
-    box-shadow: 0 3px 8px rgba(0,0,0,.45); z-index: 3; pointer-events: none;
-}
-.score-box.active-team-glow h2::after { content: none !important; }
-/* Μεγαλύτερα σημεία πατήματος */
-#header .ll-btn, .team-box .ll-btn { min-height: 36px; }
-#qb-report-btn { width: 40px; height: 40px; top: 8px; right: 8px; }
-.howto-btn { min-height: 44px; }
     </style>
 </head>
 <body>

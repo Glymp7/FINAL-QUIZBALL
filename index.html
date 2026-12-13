@@ -4442,6 +4442,12 @@ html, body {
 
 /* v42: κείμενο κάτω από «ΡΙΜΠΑΟΥΝΤ!» ευανάγνωστο στο σκούρο θέμα */
 #steal-fx .sfx-sub { color: #fff !important; background: rgba(8,12,18,.88); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 8px 12px; text-shadow: none !important; }
+
+/* v43: τίποτα μέσα στην ερώτηση δεν «στριμώχνεται» — ό,τι δεν χωράει, κάνει scroll (π.χ. μεγάλο Player ID) */
+.q-scroll-area { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.q-scroll-area > * { flex-shrink: 0 !important; }
+#transfer-container { flex-shrink: 0 !important; height: auto !important; max-height: none !important; }
+#transfer-container > * { flex-shrink: 0 !important; }
     </style>
 </head>
 <body>
@@ -7795,7 +7801,7 @@ html, body {
                     if (t.c.includes("Retired")) {
                         let bootUrl = "https://i.postimg.cc/1tx5sxvb/football-boot-clip-art-png-favpng-xuf-ULV9wkr-Fa8k-WNt-Wfi-Bb-Mbn.jpg";
                         // Τυπώνει ΜΟΝΟ την εικόνα στο κέντρο, χωρίς κανένα κείμενο
-                        list.innerHTML += `<div class="tf-row" style="justify-content: center; padding: 15px;"><img src="${bootUrl}" style="height: 45px; width: 45px; object-fit: contain;" onerror="this.style.opacity='0'"></div>`;
+                        list.innerHTML += `<div class="tf-row tf-retired"><div class="tf-year">${t.y || ''}</div><div class="tf-club"><span>👟 Τέλος καριέρας</span></div><div class="tf-fee"></div></div>`;
                         return; // Σταματάει εδώ για να μην τυπώσει την κανονική γραμμή
                     }
 

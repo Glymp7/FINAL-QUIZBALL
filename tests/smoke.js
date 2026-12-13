@@ -36,7 +36,7 @@ const fail = (where, msg) => problems.push(`✗ ${where}: ${msg}`);
           else q.top5.forEach(x => { if (!/\(.*\d.*\)\s*$/.test(x)) add(q, `θέση χωρίς νούμερο: ${x}`); });
         }
         if (q.type === 'pitch') {
-          const all = ['gk', 'def', 'mid', 'fwd'].flatMap(k => q.lineup && q.lineup[k] || []);
+          const all = ['gk', 'def', 'mid', 'am', 'fwd'].flatMap(k => q.lineup && q.lineup[k] || []);
           if (all.length !== 11) add(q, `ενδεκάδα με ${all.length} παίκτες`);
           if (all.filter(x => x === '?').length !== 1) add(q, 'χρειάζεται ακριβώς ένα «?»');
           if (all.includes(q.a)) add(q, 'η απάντηση φαίνεται ήδη στο γήπεδο');
